@@ -34,6 +34,7 @@ pub fn view<'a>(
     let cook_off_card = view_cook_off(doc);
     let ingredients_card = view_ingredients(doc);
     let menu_card = view_restaurant_menu(doc, food_options);
+    let seasonings_card = view_seasonings(doc);
     let recipes_card = view_recipes(doc);
 
     let mut header_row = row![].spacing(12).align_y(Alignment::Center);
@@ -45,7 +46,7 @@ pub fn view<'a>(
             text("Cooking & Hai Yo's Restaurant")
                 .size(22)
                 .color(theme::TEXT_PRIMARY),
-            text("Cook-Off progress, Hai Yo's 12 kitchen ingredients, restaurant menu, and 40 named recipes.")
+            text("Cook-Off progress, Hai Yo's 12 kitchen ingredients, seasonings, restaurant menu, and 40 named recipes.")
                 .size(13)
                 .color(theme::TEXT_MUTED),
         ]
@@ -60,6 +61,7 @@ pub fn view<'a>(
             container(menu_card).width(Length::FillPortion(1)),
         ]
         .spacing(16),
+        seasonings_card,
         recipes_card,
     ]
     .spacing(16)
@@ -279,6 +281,110 @@ fn view_restaurant_menu<'a>(
         .width(Length::Fill)
         .style(theme::card_style)
         .into()
+}
+
+const SEASONINGS: [(Option<u8>, &str); 6] = [
+    (None, "No Seasoning (Row 0 — Always Available)"),
+    (Some(1), "Mayonnaise (Bit 1 / +2)"),
+    (Some(2), "Red Pepper (Bit 2 / +4)"),
+    (Some(3), "Sugar (Bit 3 / +8)"),
+    (Some(4), "Soy Sauce (Bit 4 / +16)"),
+    (Some(5), "Salt (Bit 5 / +32)"),
+];
+
+fn view_seasonings<'a>(doc: &'a SaveDocument) -> Element<'a, Message> {
+    let taste_flag = doc.get_i64(Some("game_data"), "taste_flag").clamp(0, 255) as u8;
+
+    let mut grid = column![].spacing(8);
+    for chunk in SEASONINGS.chunks(3) {
+        let mut r = row![].spacing(10);
+        for &(bit_opt, label) in chunk {
+            let cb = match bit_opt {
+                None => checkbox(label, true).text_size(12),
+                Some(bit) => {
+                    let mask = 1u8 << bit;
+                    let checked = (taste_flag & mask) != 0;
+                    checkbox(label, checked)
+                        .on_toggle(move |enabled| {
+                            let next = if enabled {
+                                taste_flag | mask
+                            } else {
+                                taste_flag & !mask
+                            };
+                            Message::SetIntField(
+                                Some("game_data"),
+                                "taste_flag",
+                                next.to_string(),
+                            )
+                        })
+                        .text_size(12)
+                }
+            };
+
+            r = r.push(
+                container(cb)
+                    .padding(10)
+                    .width(Length::FillPortion(1))
+                    .style(theme::empty_slot_card_style),
+            );
+        }
+        for _ in chunk.len()..3 {
+            r = r.push(Space::with_width(Length::FillPortion(1)));
+        }
+        grid = grid.push(r);
+    }
+
+    container(
+        column![
+            row![
+                text("Hai Yo's Kitchen Seasonings (taste_flag)")
+                    .size(15)
+                    .color(theme::ACCENT_GOLD),
+                Space::with_width(Length::Fill),
+                text("Raw Byte:").size(12).color(theme::TEXT_MUTED),
+                text_input("0", &taste_flag.to_string())
+                    .on_input(|v| {
+                        let trimmed = v.trim();
+                        let clamped = if trimmed.is_empty() {
+                            "0".to_string()
+                        } else if let Ok(n) = trimmed.parse::<i64>() {
+                            n.clamp(0, 255).to_string()
+                        } else {
+                            v
+                        };
+                        Message::SetIntField(Some("game_data"), "taste_flag", clamped)
+                    })
+                    .padding(5)
+                    .size(12)
+                    .width(Length::Fixed(58.0))
+                    .style(theme::input_style),
+                button(text("Unlock All Seasonings").size(11))
+                    .padding([5, 10])
+                    .style(theme::primary_button_style)
+                    .on_press(Message::SetIntField(
+                        Some("game_data"),
+                        "taste_flag",
+                        (taste_flag | 0x3E).to_string(),
+                    )),
+                button(text("Reset (No Seasonings)").size(11))
+                    .padding([5, 10])
+                    .style(theme::secondary_button_style)
+                    .on_press(Message::SetIntField(
+                        Some("game_data"),
+                        "taste_flag",
+                        "0".to_string(),
+                    )),
+            ]
+            .spacing(8)
+            .align_y(Alignment::Center),
+            grid,
+        ]
+        .spacing(12),
+    )
+    .padding(16)
+    .width(Length::Fill)
+    .style(theme::card_style)
+    .into()
 }
 
 fn view_recipes<'a>(doc: &'a SaveDocument) -> Element<'a, Message> {

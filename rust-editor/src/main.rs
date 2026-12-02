@@ -23,7 +23,7 @@ use i18n::AppLanguage;
 use save_file::SaveDocument;
 use theme::{AccentTheme, BaseTheme};
 use views::data_values::DataValuesCategory;
-use views::experimental::ExperimentalSection;
+use views::experimental::{EventFlagFilter, ExperimentalSection};
 use views::item_modal::{ItemModalState, ModalTarget};
 use views::notification_modal::NotificationModalState;
 use views::recruitment::RecruitFilter;
@@ -95,6 +95,7 @@ struct App {
     // Experimental UI state
     experimental_section: ExperimentalSection,
     experimental_filter: String,
+    event_flag_filter: EventFlagFilter,
     // Data Values UI state
     data_values_category: DataValuesCategory,
     data_values_search: String,
@@ -174,6 +175,7 @@ impl Default for App {
             suggestion_search: String::new(),
             experimental_section: ExperimentalSection::TreasureChests,
             experimental_filter: String::new(),
+            event_flag_filter: EventFlagFilter::default(),
             data_values_category: DataValuesCategory::Characters,
             data_values_search: String::new(),
             settings,
@@ -195,6 +197,12 @@ pub enum Message {
     NoOp,
     WindowOpened(window::Id),
     SelectTab(EditorTab),
+    StepTab(i32),
+    SelectTabByIndex(usize),
+    StepSubTab(i32),
+    FocusNext,
+    FocusPrevious,
+    DismissTopModal,
     OpenFile,
     FileOpened(Option<PathBuf>),
     LoadDebugSave,
@@ -273,6 +281,7 @@ pub enum Message {
     ResetAllShopTimers(&'static str),
     SelectExperimentalSection(ExperimentalSection),
     SetExperimentalFilter(String),
+    SetEventFlagFilter(EventFlagFilter),
     SelectDataValuesCategory(DataValuesCategory),
     SetDataValuesSearch(String),
     // Settings & Environment detection
@@ -317,6 +326,72 @@ impl App {
             }
             Message::SelectTab(tab) => {
                 self.active_tab = tab;
+            }
+            Message::StepTab(delta) => {
+                let mut available: Vec<EditorTab> = Vec::new();
+                for &t in EditorTab::EDITOR_TABS.iter().chain(EditorTab::UTILITY_TABS.iter()) {
+                    let requires_doc = matches!(
+                        t,
+                        EditorTab::General
+                            | EditorTab::BattleCharacters
+                            | EditorTab::RecruitedCharacters
+                            | EditorTab::PartyBag
+                            | EditorTab::Warehouse
+                            | EditorTab::Cooking
+                            | EditorTab::Investigations
+                            | EditorTab::Castle
+                            | EditorTab::Experimental
+                    );
+                    if !requires_doc || self.doc.is_some() {
+                        available.push(t);
+                    }
+                }
+                if let Some(pos) = available.iter().position(|&t| t == self.active_tab) {
+                    let len = available.len() as isize;
+                    let next = ((pos as isize + delta as isize).rem_euclid(len)) as usize;
+                    self.active_tab = available[next];
+                }
+            }
+            Message::SelectTabByIndex(idx) => {
+                if let Some(&tab) = EditorTab::EDITOR_TABS.get(idx) {
+                    if tab == EditorTab::Saves || self.doc.is_some() {
+                        self.active_tab = tab;
+                    }
+                }
+            }
+            Message::StepSubTab(delta) => match self.active_tab {
+                EditorTab::Experimental => {
+                    let all = ExperimentalSection::ALL;
+                    if let Some(pos) = all.iter().position(|&s| s == self.experimental_section) {
+                        let len = all.len() as isize;
+                        let next = ((pos as isize + delta as isize).rem_euclid(len)) as usize;
+                        self.experimental_section = all[next];
+                    }
+                }
+                EditorTab::DataValues => {
+                    let all = DataValuesCategory::ALL;
+                    if let Some(pos) = all.iter().position(|&c| c == self.data_values_category) {
+                        let len = all.len() as isize;
+                        let next = ((pos as isize + delta as isize).rem_euclid(len)) as usize;
+                        self.data_values_category = all[next];
+                    }
+                }
+                _ => {}
+            },
+            Message::FocusNext => {
+                return iced::widget::focus_next();
+            }
+            Message::FocusPrevious => {
+                return iced::widget::focus_previous();
+            }
+            Message::DismissTopModal => {
+                if self.notification_modal.is_some() {
+                    self.notification_modal = None;
+                } else if self.restore_modal.is_some() {
+                    self.restore_modal = None;
+                } else {
+                    self.item_modal = None;
+                }
             }
             Message::OpenFile => {
                 return Task::perform(
@@ -783,6 +858,9 @@ impl App {
             }
             Message::SetExperimentalFilter(f) => {
                 self.experimental_filter = f;
+            }
+            Message::SetEventFlagFilter(mode) => {
+                self.event_flag_filter = mode;
             }
             Message::ResetGameTimer(key) => {
                 if let Some(doc) = self.doc.as_mut() {
@@ -1397,6 +1475,7 @@ impl App {
                 doc,
                 self.experimental_section,
                 &self.experimental_filter,
+                self.event_flag_filter,
             ),
             (EditorTab::DataValues, _) => {
                 views::data_values::view(self.data_values_category, &self.data_values_search)
@@ -1444,17 +1523,36 @@ impl App {
     }
 
     fn subscription(&self) -> Subscription<Message> {
-        let events = iced::event::listen_with(|event, _status, _id| match event {
+        let events = iced::event::listen_with(|event, status, _id| match event {
             iced::Event::Keyboard(keyboard::Event::KeyPressed {
                 key,
                 physical_key,
                 modifiers,
                 ..
             }) => {
-                if matches!(key.as_ref(), keyboard::Key::Named(keyboard::key::Named::Escape)) {
-                    return Some(Message::CloseItemModal);
+                use keyboard::key::Named;
+                if matches!(key.as_ref(), keyboard::Key::Named(Named::Escape)) {
+                    return Some(Message::DismissTopModal);
                 }
-                if modifiers.control() || modifiers.command() {
+
+                let ctrl = modifiers.control() || modifiers.command();
+                let alt = modifiers.alt();
+
+                if ctrl {
+                    match key.as_ref() {
+                        keyboard::Key::Named(Named::Tab) => {
+                            return Some(Message::StepTab(if modifiers.shift() { -1 } else { 1 }));
+                        }
+                        keyboard::Key::Named(Named::PageUp)
+                        | keyboard::Key::Named(Named::ArrowUp) => {
+                            return Some(Message::StepTab(-1));
+                        }
+                        keyboard::Key::Named(Named::PageDown)
+                        | keyboard::Key::Named(Named::ArrowDown) => {
+                            return Some(Message::StepTab(1));
+                        }
+                        _ => {}
+                    }
                     match physical_key {
                         keyboard::key::Physical::Code(keyboard::key::Code::KeyD) => {
                             return Some(Message::LoadDebugSave);
@@ -1463,7 +1561,38 @@ impl App {
                             return Some(Message::OpenFile);
                         }
                         keyboard::key::Physical::Code(keyboard::key::Code::KeyS) => {
-                            return Some(Message::SaveFile);
+                            return Some(if modifiers.shift() {
+                                Message::SaveFileAs
+                            } else {
+                                Message::SaveFile
+                            });
+                        }
+                        keyboard::key::Physical::Code(keyboard::key::Code::Digit1) => {
+                            return Some(Message::SelectTabByIndex(0));
+                        }
+                        keyboard::key::Physical::Code(keyboard::key::Code::Digit2) => {
+                            return Some(Message::SelectTabByIndex(1));
+                        }
+                        keyboard::key::Physical::Code(keyboard::key::Code::Digit3) => {
+                            return Some(Message::SelectTabByIndex(2));
+                        }
+                        keyboard::key::Physical::Code(keyboard::key::Code::Digit4) => {
+                            return Some(Message::SelectTabByIndex(3));
+                        }
+                        keyboard::key::Physical::Code(keyboard::key::Code::Digit5) => {
+                            return Some(Message::SelectTabByIndex(4));
+                        }
+                        keyboard::key::Physical::Code(keyboard::key::Code::Digit6) => {
+                            return Some(Message::SelectTabByIndex(5));
+                        }
+                        keyboard::key::Physical::Code(keyboard::key::Code::Digit7) => {
+                            return Some(Message::SelectTabByIndex(6));
+                        }
+                        keyboard::key::Physical::Code(keyboard::key::Code::Digit8) => {
+                            return Some(Message::SelectTabByIndex(7));
+                        }
+                        keyboard::key::Physical::Code(keyboard::key::Code::Digit9) => {
+                            return Some(Message::SelectTabByIndex(8));
                         }
                         _ => {}
                     }
@@ -1475,8 +1604,54 @@ impl App {
                             return Some(Message::OpenFile);
                         }
                         if c.eq_ignore_ascii_case("s") || c == "\u{0013}" {
-                            return Some(Message::SaveFile);
+                            return Some(if modifiers.shift() {
+                                Message::SaveFileAs
+                            } else {
+                                Message::SaveFile
+                            });
                         }
+                    }
+                    return None;
+                }
+
+                if alt {
+                    match key.as_ref() {
+                        keyboard::Key::Named(Named::ArrowUp) => return Some(Message::StepTab(-1)),
+                        keyboard::Key::Named(Named::ArrowDown) => return Some(Message::StepTab(1)),
+                        keyboard::Key::Named(Named::ArrowLeft) => {
+                            return Some(Message::StepSubTab(-1));
+                        }
+                        keyboard::Key::Named(Named::ArrowRight) => {
+                            return Some(Message::StepSubTab(1));
+                        }
+                        _ => {}
+                    }
+                    return None;
+                }
+
+                if matches!(key.as_ref(), keyboard::Key::Named(Named::Tab)) {
+                    return Some(if modifiers.shift() {
+                        Message::FocusPrevious
+                    } else {
+                        Message::FocusNext
+                    });
+                }
+
+                if status == iced::event::Status::Ignored {
+                    match key.as_ref() {
+                        keyboard::Key::Named(Named::ArrowUp) => {
+                            return Some(Message::FocusPrevious);
+                        }
+                        keyboard::Key::Named(Named::ArrowDown) => {
+                            return Some(Message::FocusNext);
+                        }
+                        keyboard::Key::Named(Named::ArrowLeft) => {
+                            return Some(Message::StepSubTab(-1));
+                        }
+                        keyboard::Key::Named(Named::ArrowRight) => {
+                            return Some(Message::StepSubTab(1));
+                        }
+                        _ => {}
                     }
                 }
                 None

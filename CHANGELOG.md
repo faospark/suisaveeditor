@@ -6,6 +6,8 @@ All notable changes to the Suikoden II HD Remaster Save Editor.
 
 ### Added
 
+- **Hai Yo's Kitchen Seasonings (`taste_flag`)**:
+  - Added **Hai Yo's Kitchen Seasonings (`game_data.taste_flag`)** to the **Cooking** tab with individual toggles for **Mayonnaise** (`+2`), **Red Pepper** (`+4`), **Sugar** (`+8`), **Soy Sauce** (`+16`), and **Salt** (`+32`), a read-only **No Seasoning** row, a **Raw Byte** (`0`–`255`) input, and **Unlock All Seasonings** / **Reset (No Seasonings)** actions.
 - **Bahasa Indonesia Language Support**:
   - Added **Bahasa Indonesia** (`id`) as the 9th language in Settings (with a balanced 3×3 language grid), localizing the save editor UI and embedding translated item and base book names (`Resep #25–#39`, `Buku Lama Vol.1–10`) from the Indonesian fan translation with English fallback for untranslated game terms.
 - **Save & Snapshot Notification Modal & Dismissible Environment Warning**:

@@ -40,10 +40,35 @@ impl ExperimentalSection {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum EventFlagFilter {
+    #[default]
+    All,
+    KnownOnly,
+    ActiveOnly,
+}
+
+impl EventFlagFilter {
+    pub const ALL: &'static [EventFlagFilter] = &[
+        EventFlagFilter::All,
+        EventFlagFilter::KnownOnly,
+        EventFlagFilter::ActiveOnly,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            EventFlagFilter::All => "All (256)",
+            EventFlagFilter::KnownOnly => "Known Story Flags",
+            EventFlagFilter::ActiveOnly => "Active Only (> 0)",
+        }
+    }
+}
+
 pub fn view<'a>(
     doc: &'a SaveDocument,
     section: ExperimentalSection,
     filter: &'a str,
+    event_flag_filter: EventFlagFilter,
 ) -> Element<'a, Message> {
     let mut sub_nav = row![].spacing(8);
     for &s in ExperimentalSection::ALL {
@@ -58,6 +83,7 @@ pub fn view<'a>(
 
     let placeholder = match section {
         ExperimentalSection::TreasureChests => "Search chest by area, map (vc12), or item...",
+        ExperimentalSection::EventFlags => "Search flag # (e.g. 94), character, area, or event...",
         _ => "Filter byte index (e.g. 94)...",
     };
 
@@ -81,7 +107,7 @@ pub fn view<'a>(
 
     let body = match section {
         ExperimentalSection::TreasureChests => view_treasure_chests(doc, filter),
-        ExperimentalSection::EventFlags => view_byte_flags(doc, None, "event_flag", 256, filter),
+        ExperimentalSection::EventFlags => view_event_flags(doc, filter, event_flag_filter),
         ExperimentalSection::TownFlags => view_town_flags(doc, filter),
         ExperimentalSection::Shops => view_shops(doc),
         ExperimentalSection::CastleFlags => column![
@@ -296,10 +322,13 @@ fn known_event_flag_info(idx: usize) -> Option<StoryFlagInfo> {
             bits: &[(7, "Prologue Completed / Mercenary Fort unlocked")],
         },
         20 => StoryFlagInfo {
-            name: "Gregminster Alliance",
-            area: "vf01",
-            desc: "Toran Republic alliance decision",
-            bits: &[(0, "Toran Alliance Completed")],
+            name: "Gregminster Alliance & Tomo Lockout",
+            area: "vf01 / vb10",
+            desc: "Toran Republic alliance decision and Tomo recruitment availability",
+            bits: &[
+                (0, "Toran Alliance Completed"),
+                (7, "Tomo Late-Game Lockout (Rockaxe Campaign)"),
+            ],
         },
         23 => StoryFlagInfo {
             name: "South Window Region / Genshu Recruitment",
@@ -511,6 +540,12 @@ fn known_event_flag_info(idx: usize) -> Option<StoryFlagInfo> {
                 (5, "Templeton Recruited with Suiko Map"),
             ],
         },
+        171 => StoryFlagInfo {
+            name: "Ryube Forest (Tomo)",
+            area: "vb10",
+            desc: "Tsai house errand and Tomo recruitment status",
+            bits: &[(6, "Tomo Recruited into Army")],
+        },
         172 => StoryFlagInfo {
             name: "Greenhill Checkpoint & Town Square (Fitcher & Nina)",
             area: "ve01",
@@ -652,8 +687,17 @@ fn known_event_flag_info(idx: usize) -> Option<StoryFlagInfo> {
         222 => StoryFlagInfo {
             name: "Coronet Wharf Party Members",
             area: "vj01",
-            desc: "Coronet dock companion interactions and event states (Bits 0–7)",
-            bits: &[],
+            desc: "Coronet dock companion interactions and event states",
+            bits: &[
+                (0, "Coronet Dock Trigger 1"),
+                (1, "Coronet Dock Trigger 2"),
+                (2, "Coronet Dock Trigger 3"),
+                (3, "Coronet Dock Trigger 4"),
+                (4, "Coronet Dock Trigger 5"),
+                (5, "Coronet Dock Trigger 6"),
+                (6, "Coronet Dock Trigger 7"),
+                (7, "Coronet Dock Trigger 8"),
+            ],
         },
         230 => StoryFlagInfo {
             name: "Listening Crystals & Beastmaster Quests",
@@ -1223,6 +1267,320 @@ fn view_war_room<'a>(doc: &'a SaveDocument) -> Element<'a, Message> {
     ]
     .spacing(14)
     .into()
+}
+
+fn view_event_flags<'a>(
+    doc: &'a SaveDocument,
+    filter: &'a str,
+    mode: EventFlagFilter,
+) -> Element<'a, Message> {
+    let q = filter.trim().to_lowercase();
+    let mut active_count = 0usize;
+    let mut known_total = 0usize;
+    let mut known_items: Vec<(usize, u8, StoryFlagInfo)> = Vec::new();
+    let mut raw_items: Vec<(usize, u8)> = Vec::new();
+
+    for idx in 0..256 {
+        let val = doc.get_array_i64(None, "event_flag", idx) as u8;
+        if val > 0 {
+            active_count += 1;
+        }
+        let info = known_event_flag_info(idx);
+        if info.is_some() {
+            known_total += 1;
+        }
+
+        match mode {
+            EventFlagFilter::All => {}
+            EventFlagFilter::KnownOnly if info.is_none() => continue,
+            EventFlagFilter::ActiveOnly if val == 0 => continue,
+            _ => {}
+        }
+
+        if !q.is_empty() {
+            let hex_idx = format!("0x{:02x}", idx);
+            let matches_idx = idx.to_string().contains(&q) || hex_idx.contains(&q);
+            let matches_info = info
+                .as_ref()
+                .map(|i| {
+                    i.name.to_lowercase().contains(&q)
+                        || i.area.to_lowercase().contains(&q)
+                        || i.desc.to_lowercase().contains(&q)
+                        || i.bits.iter().any(|(_, bl)| bl.to_lowercase().contains(&q))
+                })
+                .unwrap_or(false);
+            if !matches_idx && !matches_info {
+                continue;
+            }
+        }
+
+        if let Some(info) = info {
+            known_items.push((idx, val, info));
+        } else {
+            raw_items.push((idx, val));
+        }
+    }
+
+    let shown_count = known_items.len() + raw_items.len();
+
+    let mut filter_pills = row![].spacing(6).align_y(Alignment::Center);
+    for &opt in EventFlagFilter::ALL {
+        let active = opt == mode;
+        filter_pills = filter_pills.push(
+            button(theme::active_text(opt.label(), 11.0, active))
+                .padding([5, 11])
+                .style(theme::nav_button_style(active))
+                .on_press(Message::SetEventFlagFilter(opt)),
+        );
+    }
+
+    let header_bar = container(
+        row![
+            container(
+                text(format!(
+                    "Active: {} / 256  •  Known Story Flags: {}  •  Showing: {}",
+                    active_count, known_total, shown_count
+                ))
+                .size(12)
+                .color(theme::ACCENT_GOLD),
+            )
+            .padding([5, 10])
+            .style(theme::badge_style(theme::ACCENT_GOLD)),
+            Space::with_width(Length::Fill),
+            filter_pills,
+        ]
+        .spacing(10)
+        .align_y(Alignment::Center),
+    )
+    .padding([10, 14])
+    .width(Length::Fill)
+    .style(theme::card_style);
+
+    let info_banner = container(
+        column![
+            text("About Story & Event Flags (event_flag[0..255])")
+                .size(13)
+                .color(theme::ACCENT_GOLD),
+            text("• These are low-level scene, cutscene, and quest trigger bits — not a permanent history log (e.g. Prologue flags [0..3] reset to 0 after leaving the Prologue).")
+                .size(11)
+                .color(theme::TEXT_MUTED),
+            text("• Actual character recruitment is stored in chara_flag (use the Recruited Characters tab), so a character can be recruited even if their quest trigger bit is unchecked.")
+                .size(11)
+                .color(theme::TEXT_MUTED),
+            text("• You generally do not need to edit these flags unless you are troubleshooting or reverting a specific stuck quest or event.")
+                .size(11)
+                .color(theme::TEXT_MUTED),
+        ]
+        .spacing(3),
+    )
+    .padding(12)
+    .width(Length::Fill)
+    .style(theme::card_style);
+
+    let mut root = column![info_banner, header_bar].spacing(12);
+
+    if !known_items.is_empty() {
+        root = root.push(
+            text(format!("Annotated Story & Quest Flags ({})", known_items.len()))
+                .size(14)
+                .color(theme::ACCENT_CYAN),
+        );
+
+        for (idx, val, info) in known_items {
+            let idx_color = if val > 0 {
+                theme::ACCENT_GOLD
+            } else {
+                theme::ACCENT_CYAN
+            };
+
+            let top_row = row![
+                container(
+                    text(format!("#{:03} (0x{:02X})", idx, idx))
+                        .size(11)
+                        .color(idx_color),
+                )
+                .padding([3, 8])
+                .style(theme::badge_style(idx_color)),
+                text(info.name).size(14).color(theme::TEXT_PRIMARY),
+                container(text(info.area).size(11).color(theme::ACCENT_CYAN))
+                    .padding([2, 7])
+                    .style(theme::badge_style(theme::ACCENT_CYAN)),
+                Space::with_width(Length::Fill),
+                text("Dec:").size(11).color(theme::TEXT_MUTED),
+                text_input("0", &val.to_string())
+                    .on_input(move |v| Message::SetArrayIntField(None, "event_flag", idx, v))
+                    .padding(4)
+                    .size(12)
+                    .width(Length::Fixed(54.0))
+                    .style(theme::input_style),
+                text(format!("0x{:02X}", val))
+                    .size(12)
+                    .color(theme::ACCENT_CYAN)
+                    .width(Length::Fixed(40.0)),
+            ]
+            .spacing(8)
+            .align_y(Alignment::Center);
+
+            let mut card_col = column![
+                top_row,
+                text(info.desc).size(11).color(theme::TEXT_MUTED),
+            ]
+            .spacing(8);
+
+            if !info.bits.is_empty() {
+                let mut bits_grid = column![].spacing(5);
+                for pair in info.bits.chunks(2) {
+                    let mut r = row![].spacing(12);
+                    for &(b, bl) in pair {
+                        let mask = 1u8 << b;
+                        let checked = (val & mask) != 0;
+                        r = r.push(
+                            container(
+                                checkbox(format!("b{} (0x{:02X}) — {}", b, mask, bl), checked)
+                                    .on_toggle(move |on| {
+                                        Message::ToggleArrayFlagBit(
+                                            None,
+                                            "event_flag",
+                                            idx,
+                                            mask,
+                                            on,
+                                        )
+                                    })
+                                    .text_size(12),
+                            )
+                            .width(Length::FillPortion(1)),
+                        );
+                    }
+                    for _ in pair.len()..2 {
+                        r = r.push(Space::with_width(Length::FillPortion(1)));
+                    }
+                    bits_grid = bits_grid.push(r);
+                }
+                card_col = card_col.push(bits_grid);
+            }
+
+            let mut other_bits = Vec::new();
+            for b in 0..8u8 {
+                if !info.bits.iter().any(|&(kb, _)| kb == b) {
+                    other_bits.push(b);
+                }
+            }
+            if !other_bits.is_empty() {
+                let mut other_row = row![
+                    text(if info.bits.is_empty() {
+                        "Bits:"
+                    } else {
+                        "Other bits:"
+                    })
+                    .size(11)
+                    .color(theme::TEXT_MUTED),
+                ]
+                .spacing(8)
+                .align_y(Alignment::Center);
+
+                for b in other_bits {
+                    let mask = 1u8 << b;
+                    let checked = (val & mask) != 0;
+                    other_row = other_row.push(
+                        checkbox(format!("b{}", b), checked)
+                            .on_toggle(move |on| {
+                                Message::ToggleArrayFlagBit(None, "event_flag", idx, mask, on)
+                            })
+                            .text_size(11),
+                    );
+                }
+                card_col = card_col.push(other_row);
+            }
+
+            root = root.push(
+                container(card_col)
+                    .padding([11, 14])
+                    .width(Length::Fill)
+                    .style(theme::card_style),
+            );
+        }
+    }
+
+    if !raw_items.is_empty() {
+        root = root.push(
+            text(format!("Unannotated Event Flags ({})", raw_items.len()))
+                .size(14)
+                .color(theme::TEXT_MUTED),
+        );
+
+        for chunk in raw_items.chunks(2) {
+            let mut r = row![].spacing(10);
+            for &(idx, val) in chunk {
+                let mut bits = row![].spacing(5).align_y(Alignment::Center);
+                for bit in 0..8u8 {
+                    let mask = 1u8 << bit;
+                    let checked = (val & mask) != 0;
+                    bits = bits.push(
+                        checkbox(format!("b{}", bit), checked)
+                            .on_toggle(move |on| {
+                                Message::ToggleArrayFlagBit(None, "event_flag", idx, mask, on)
+                            })
+                            .text_size(11),
+                    );
+                }
+
+                let card = container(
+                    column![
+                        row![
+                            text(format!("#{:03} (0x{:02X})", idx, idx))
+                                .size(12)
+                                .color(if val > 0 {
+                                    theme::ACCENT_GOLD
+                                } else {
+                                    theme::TEXT_MUTED
+                                }),
+                            Space::with_width(Length::Fill),
+                            text_input("0", &val.to_string())
+                                .on_input(move |v| {
+                                    Message::SetArrayIntField(None, "event_flag", idx, v)
+                                })
+                                .padding(3)
+                                .size(11)
+                                .width(Length::Fixed(48.0))
+                                .style(theme::input_style),
+                            text(format!("0x{:02X}", val))
+                                .size(11)
+                                .color(theme::ACCENT_CYAN)
+                                .width(Length::Fixed(36.0)),
+                        ]
+                        .spacing(6)
+                        .align_y(Alignment::Center),
+                        bits,
+                    ]
+                    .spacing(6),
+                )
+                .padding([8, 12])
+                .width(Length::FillPortion(1))
+                .style(theme::card_style);
+
+                r = r.push(card);
+            }
+            for _ in chunk.len()..2 {
+                r = r.push(Space::with_width(Length::FillPortion(1)));
+            }
+            root = root.push(r);
+        }
+    }
+
+    if shown_count == 0 {
+        root = root.push(
+            container(
+                text("No event flags match the current filter.")
+                    .size(13)
+                    .color(theme::TEXT_MUTED),
+            )
+            .padding(20)
+            .width(Length::Fill)
+            .style(theme::card_style),
+        );
+    }
+
+    root.into()
 }
 
 fn view_byte_flags<'a>(
