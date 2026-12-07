@@ -264,6 +264,8 @@ pub enum Message {
     DefaultVegetableFarm,
     ClearVegetableFarm,
     SetBathItem(usize, i64),
+    SetBathStyle(i64),
+    ApplyBathPreset(usize),
     SetYuzuLivestock(usize, i64),
     MaxYuzuPasture,
     DefaultYuzuPasture,
@@ -654,8 +656,32 @@ impl App {
             }
             Message::SetBathItem(slot, item_no) => {
                 if let Some(doc) = self.doc.as_mut() {
+                    let use_cnt = if item_no == 0 { 0 } else { 64 };
                     doc.set_inventory_field("game_data", "furo_item", slot, "item_no", item_no);
-                    doc.set_inventory_field("game_data", "furo_item", slot, "use_cnt", 64);
+                    doc.set_inventory_field("game_data", "furo_item", slot, "use_cnt", use_cnt);
+                }
+            }
+            Message::SetBathStyle(style) => {
+                if let Some(doc) = self.doc.as_mut() {
+                    let cur = doc.get_array_i64(Some("game_data"), "furo_info", 0);
+                    let next = (cur & !0x07) | (style.clamp(0, 4) & 0x07);
+                    doc.set_array_i64(Some("game_data"), "furo_info", 0, next);
+                }
+            }
+            Message::ApplyBathPreset(preset_id) => {
+                if let Some(doc) = self.doc.as_mut() {
+                    if let Some(preset) = crate::data::catalog::BATH_PRESETS
+                        .iter()
+                        .find(|p| p.id == preset_id)
+                    {
+                        for (slot, &opt_item) in preset.slots.iter().enumerate() {
+                            if let Some(item_no) = opt_item {
+                                let use_cnt = if item_no == 0 { 0 } else { 64 };
+                                doc.set_inventory_field("game_data", "furo_item", slot, "item_no", item_no);
+                                doc.set_inventory_field("game_data", "furo_item", slot, "use_cnt", use_cnt);
+                            }
+                        }
+                    }
                 }
             }
             Message::CopyInventoryItem(item_no, use_cnt) => {
@@ -1089,35 +1115,19 @@ impl App {
                 self.env_warning_dismissed = true;
             }
             Message::SavesScrolled(y) => {
-                // If user manually scrolls downward during animated scroll-to-top, stop animating
-                if self.saves_scrolling_to_top && y > self.saves_scroll_y + 2.0 {
-                    self.saves_scrolling_to_top = false;
-                }
                 self.saves_scroll_y = y;
             }
             Message::ScrollSavesToTop => {
-                if self.saves_scroll_y > 0.5 {
-                    self.saves_scrolling_to_top = true;
-                }
-            }
-            Message::ScrollSavesStep => {
-                if !self.saves_scrolling_to_top {
-                    return Task::none();
-                }
-                let next_y = (self.saves_scroll_y * 0.78 - 10.0).max(0.0);
-                self.saves_scroll_y = next_y;
-                if next_y <= 0.5 {
-                    self.saves_scroll_y = 0.0;
-                    self.saves_scrolling_to_top = false;
-                    return scrollable::scroll_to(
-                        views::saves::scroll_id(),
-                        scrollable::AbsoluteOffset { x: 0.0, y: 0.0 },
-                    );
-                }
+                self.saves_scroll_y = 0.0;
+                self.saves_scrolling_to_top = false;
                 return scrollable::scroll_to(
                     views::saves::scroll_id(),
-                    scrollable::AbsoluteOffset { x: 0.0, y: next_y },
+                    scrollable::AbsoluteOffset { x: 0.0, y: 0.0 },
                 );
+            }
+            Message::ScrollSavesStep => {
+                self.saves_scrolling_to_top = false;
+                return Task::none();
             }
         }
         Task::none()

@@ -538,9 +538,9 @@ pub fn portrait_button_style(_theme: &Theme, status: button::Status) -> button::
 
 pub fn badge_style(color: Color) -> impl Fn(&Theme) -> container::Style {
     move |_theme| container::Style {
-        background: Some(Background::Color(Color { a: 0.16, ..color })),
+        background: Some(Background::Color(Color { a: 0.04, ..color })),
         border: Border {
-            color: Color { a: 0.45, ..color },
+            color: Color { a: 0.55, ..color },
             width: 1.0,
             radius: 6.0.into(),
         },
@@ -554,12 +554,12 @@ pub fn category_tab_style(
 ) -> impl Fn(&Theme, button::Status) -> button::Style {
     move |_theme, status| {
         let bg = if active {
-            Color { a: 0.22, ..color }
+            Color { a: 0.06, ..color }
         } else {
             match status {
-                button::Status::Hovered => Color { a: 0.14, ..color },
-                button::Status::Pressed => Color { a: 0.18, ..color },
-                _ => Color { a: 0.06, ..color },
+                button::Status::Hovered => Color { a: 0.04, ..color },
+                button::Status::Pressed => Color { a: 0.05, ..color },
+                _ => Color { a: 0.015, ..color },
             }
         };
         let border_color = if active {
@@ -605,11 +605,11 @@ pub fn accent_choice_button_style(
     move |_theme, status| {
         let base = current_base_theme();
         let bg = if selected {
-            Color { a: 0.16, ..color }
+            Color { a: 0.05, ..color }
         } else {
             match status {
                 button::Status::Hovered => base.bg_elevated(),
-                button::Status::Pressed => Color { a: 0.10, ..color },
+                button::Status::Pressed => Color { a: 0.03, ..color },
                 _ => base.empty_slot_bg(),
             }
         };
@@ -646,11 +646,11 @@ pub fn nav_button_style(active: bool) -> impl Fn(&Theme, button::Status) -> butt
         let bg = if disabled {
             Color::TRANSPARENT
         } else if active {
-            Color { a: 0.18, ..cur }
+            Color { a: 0.05, ..cur }
         } else {
             match status {
                 button::Status::Hovered => bg_elevated(),
-                button::Status::Pressed => Color { a: 0.10, ..cur },
+                button::Status::Pressed => Color { a: 0.03, ..cur },
                 _ => Color::TRANSPARENT,
             }
         };

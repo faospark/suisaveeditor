@@ -2,6 +2,14 @@
 
 All notable changes to the Suikoden II HD Remaster Save Editor.
 
+## [2.1.1] - Dec 3, 2026 (Native Desktop)
+
+### Added
+
+- **Tetsu's Bath House Decor & Cutscene Presets (`furo_item` / `furo_info`)**:
+  - Added a **Bath Decor Preset** selector and **Clear All Slots** action to **Tetsu's Castle Bath House** card in the **Castle** tab covering all 8 **Decor** ornament/painting setups (**Haunted / Cursed Bath**, **Haunted Graffiti Bath**, **Giant Tentacle Bath**, **Knight vs. Goddess Statues**, **Floating Flower Petals**, **Peeing Boy Fountain** on Slot 6, **Dragon / Mist Bath**, and **Magic Lamp / Genie Bath**) plus the **Long Chan-Chan & Wakaba** `6× Chinese Dish` cutscene setup, preserving wall paintings in Slots 2 & 5 for presets that do not require paintings.
+  - Added an **Active Bath Style (`furo_info[0] & 0x07`)** selector (`Metal Barrel`, `Wood`, `Marble`, `Jungle`, and `Open Air Bath`) in Tetsu's status bar and zeroed `use_cnt` when clearing empty bath slots.
+
 ## [2.1.0] - Nov 26, 2026 (Native Desktop)
 
 ### Added

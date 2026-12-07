@@ -4,10 +4,10 @@ use iced::widget::{
 use iced::{Alignment, Element, Length};
 
 use crate::data::catalog::{
-    find_labeled_option, BATH_ORNAMENT_OPTIONS, BATH_PAINTING_OPTIONS, FISH_BOARD,
-    GUARDIAN_BEASTS, GUARDIAN_BLUEPRINTS, HAMMER_DEFS, LIBRARY_BOOK_DEFS, LabeledOption,
-    SOUND_SET_DEFS, SOUND_SET_OPTIONS, WINDOW_COLOR_OPTIONS, WINDOW_OPACITY_OPTIONS,
-    WINDOW_SET_DEFS, WINDOW_STYLE_OPTIONS,
+    detect_bath_preset, find_labeled_option, BATH_ORNAMENT_OPTIONS, BATH_PAINTING_OPTIONS,
+    BATH_PRESETS, BATH_STYLE_OPTIONS, FISH_BOARD, GUARDIAN_BEASTS, GUARDIAN_BLUEPRINTS,
+    HAMMER_DEFS, LIBRARY_BOOK_DEFS, LabeledOption, SOUND_SET_DEFS, SOUND_SET_OPTIONS,
+    WINDOW_COLOR_OPTIONS, WINDOW_OPACITY_OPTIONS, WINDOW_SET_DEFS, WINDOW_STYLE_OPTIONS,
 };
 use crate::data::find_option;
 use crate::gamedata::{character_name, PortraitCache};
@@ -1087,46 +1087,60 @@ fn view_bath_items<'a>(
 ) -> Element<'a, Message> {
     let items = doc.get_inventory_items("game_data", "furo_item");
     let bath_raw = doc.get_array_i64(Some("game_data"), "furo_info", 0);
-    let bath_lv = bath_raw & 0x07;
+    let bath_style = bath_raw & 0x07;
     let open_air = (bath_raw & 0x08) != 0;
     let bath_visits = doc.get_array_i64(Some("game_data"), "furo_info", 1);
+    let selected_style = find_labeled_option(BATH_STYLE_OPTIONS, bath_style);
+    let active_preset = detect_bath_preset(&items);
 
     let mut header = row![].spacing(10).align_y(Alignment::Center);
     if let Some(p) = portrait_thumb(portraits, 90) {
         header = header.push(p);
     }
-    header = header.push(
-        column![
-            text(format!(
-                "Tetsu's Castle Bath House Items ({} slots)",
-                items.len()
-            ))
-            .size(15)
-            .color(theme::ACCENT_GOLD),
-            text("Configure artwork, decorative items, bath visit count, and Open-Air Bath access (unlocked after 20+ visits).")
-                .size(11)
-                .color(theme::TEXT_MUTED),
-        ]
-        .spacing(2),
-    );
+    header = header
+        .push(
+            column![
+                text(format!(
+                    "Tetsu's Castle Bath House Items ({} slots)",
+                    items.len()
+                ))
+                .size(15)
+                .color(theme::ACCENT_GOLD),
+                text("Configure bath style, Decor & cutscene ornament presets, artwork, and Open-Air Bath access (20+ visits).")
+                    .size(11)
+                    .color(theme::TEXT_MUTED),
+            ]
+            .spacing(2),
+        )
+        .push(Space::with_width(Length::Fill))
+        .push(
+            button(text("Clear All Slots").size(11))
+                .padding([5, 10])
+                .style(theme::secondary_button_style)
+                .on_press(Message::ApplyBathPreset(0)),
+        );
 
     let bath_status_bar = container(
         row![
-            container(
-                text(format!("Bath Lv {}", bath_lv))
-                    .size(11)
-                    .color(theme::ACCENT_CYAN),
-            )
-            .padding([4, 9])
-            .style(theme::badge_style(theme::ACCENT_CYAN)),
-            text("Bath Visits Taken (furo_info[1]):")
+            text("Bath Style:")
+                .size(12)
+                .color(theme::TEXT_MUTED),
+            pick_list(BATH_STYLE_OPTIONS, selected_style, |opt| {
+                Message::SetBathStyle(opt.id)
+            })
+            .text_size(12)
+            .padding([5, 8])
+            .width(Length::Fixed(185.0))
+            .style(theme::pick_list_style)
+            .menu_style(theme::pick_list_menu_style),
+            text("Visits (furo_info[1]):")
                 .size(12)
                 .color(theme::TEXT_MUTED),
             text_input("0", &bath_visits.to_string())
                 .on_input(|v| Message::SetArrayIntField(Some("game_data"), "furo_info", 1, v))
                 .padding(5)
                 .size(12)
-                .width(Length::Fixed(64.0))
+                .width(Length::Fixed(60.0))
                 .style(theme::input_style),
             button(text("Set 20").size(11))
                 .padding([4, 9])
@@ -1138,7 +1152,7 @@ fn view_bath_items<'a>(
                     "20".to_string(),
                 )),
             Space::with_width(Length::Fill),
-            checkbox("Open-Air Bath Unlocked (furo_info[0] Bit 3)", open_air)
+            checkbox("Open-Air Bath Unlocked (Bit 3)", open_air)
                 .on_toggle(|on| Message::ToggleArrayFlagBit(Some("game_data"), "furo_info", 0, 0x08, on))
                 .text_size(12),
         ]
@@ -1146,6 +1160,50 @@ fn view_bath_items<'a>(
         .align_y(Alignment::Center),
     )
     .padding([8, 12])
+    .width(Length::Fill)
+    .style(theme::empty_slot_card_style);
+
+    let preset_note = match active_preset {
+        Some(p) => p.note,
+        None => "Custom ornament & painting arrangement active.",
+    };
+    let preset_badge_color = match active_preset {
+        Some(p) if p.id > 0 => theme::ACCENT_GREEN,
+        _ => theme::TEXT_MUTED,
+    };
+    let preset_badge_text = match active_preset {
+        Some(p) if p.id == 9 => "Cutscene Preset Active",
+        Some(p) if p.id > 0 => "Decor Preset Active",
+        Some(_) => "All Slots Empty",
+        None => "Custom Setup",
+    };
+
+    let presets_box = container(
+        column![
+            row![
+                text("Bath Decor Preset:")
+                    .size(13)
+                    .color(theme::ACCENT_CYAN),
+                pick_list(BATH_PRESETS, active_preset, |preset| {
+                    Message::ApplyBathPreset(preset.id)
+                })
+                .placeholder("Custom — Select a Bath Decor or Cutscene Preset...")
+                .text_size(12)
+                .padding([6, 10])
+                .width(Length::Fill)
+                .style(theme::pick_list_style)
+                .menu_style(theme::pick_list_menu_style),
+                container(text(preset_badge_text).size(11).color(preset_badge_color))
+                    .padding([4, 9])
+                    .style(theme::badge_style(preset_badge_color)),
+            ]
+            .spacing(10)
+            .align_y(Alignment::Center),
+            text(preset_note).size(11).color(theme::TEXT_MUTED),
+        ]
+        .spacing(6),
+    )
+    .padding([10, 12])
     .width(Length::Fill)
     .style(theme::empty_slot_card_style);
 
@@ -1188,9 +1246,14 @@ fn view_bath_items<'a>(
 
     let boys_side = container(
         column![
-            text("Boy's Side (Right Ornaments)")
-                .size(13)
-                .color(theme::ACCENT_CYAN),
+            row![
+                text("Boy's Side (Right Ornaments)")
+                    .size(13)
+                    .color(theme::ACCENT_CYAN),
+                text("(Slot 6 = Tub Edge)").size(11).color(theme::TEXT_MUTED),
+            ]
+            .spacing(6)
+            .align_y(Alignment::Center),
             bath_slot_row(&items, 4, BATH_ORNAMENT_OPTIONS),
             bath_slot_row(&items, 6, BATH_ORNAMENT_OPTIONS),
             bath_slot_row(&items, 7, BATH_ORNAMENT_OPTIONS),
@@ -1203,7 +1266,7 @@ fn view_bath_items<'a>(
 
     let ornaments_row = row![girls_side, boys_side].spacing(12);
 
-    container(column![header, bath_status_bar, paintings_box, ornaments_row].spacing(12))
+    container(column![header, bath_status_bar, presets_box, paintings_box, ornaments_row].spacing(12))
         .padding(16)
         .width(Length::Fill)
         .style(theme::card_style)
@@ -1334,10 +1397,10 @@ fn view_suggestion_box<'a>(
         );
     }
 
-    // Per-character letter read progress grid (1..=125)
+    // Per-character letter read progress grid (1..=125, excluding Riou #1, #84, Gremio #125)
     let matching: Vec<usize> = (1..=125)
         .filter(|&id| {
-            if id == 84 {
+            if matches!(id, 1 | 84 | 125) {
                 return false;
             }
             let name = character_name(id as i64);

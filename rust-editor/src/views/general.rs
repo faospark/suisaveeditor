@@ -38,10 +38,13 @@ pub fn view<'a>(
     ]
     .spacing(16);
 
+    let epilogue_badge = epilogue_status_badge(doc);
+
     let content = column![
         section_header(
             i18n::tr("general_title"),
-            "Live-bound to game_data, party_data, event_flag[94], and root save fields."
+            "Live-bound to game_data, party_data, event_flag[94], and root save fields.",
+            epilogue_badge,
         ),
         party_section,
         two_col,
@@ -59,13 +62,56 @@ pub fn view<'a>(
         .into()
 }
 
-fn section_header<'a>(title: &'a str, subtitle: &'a str) -> Element<'a, Message> {
-    column![
+fn epilogue_status_badge<'a>(doc: &'a SaveDocument) -> Option<(&'static str, &'static str)> {
+    let staff_save = doc.get_i64(Some("game_data"), "staff_save");
+    let flag_143 = doc.get_event_flag(143);
+    if staff_save != 0 {
+        Some((
+            "Epilogue / Post-Game",
+            "Clear save detected (game_data.staff_save != 0).",
+        ))
+    } else if (flag_143 & 0x41) != 0 {
+        Some((
+            "Epilogue / Post-Game",
+            "Post-final-boss epilogue state detected (event_flag[143] bits 0/6).",
+        ))
+    } else {
+        None
+    }
+}
+
+fn section_header<'a>(
+    title: &'a str,
+    subtitle: &'a str,
+    badge: Option<(&'static str, &'static str)>,
+) -> Element<'a, Message> {
+    let left = column![
         text(title).size(22).color(theme::TEXT_PRIMARY),
         text(subtitle).size(13).color(theme::TEXT_MUTED),
     ]
-    .spacing(4)
-    .into()
+    .spacing(4);
+
+    let mut header_row = row![left, Space::with_width(Length::Fill)]
+        .align_y(Alignment::Center)
+        .width(Length::Fill);
+
+    if let Some((label, tip)) = badge {
+        let pill = container(text(label).size(12).color(theme::ACCENT_GOLD))
+            .padding([6, 12])
+            .style(theme::badge_style(theme::ACCENT_GOLD));
+        header_row = header_row.push(
+            tooltip(
+                pill,
+                container(text(tip).size(11).color(theme::TEXT_PRIMARY))
+                    .padding([6, 10])
+                    .style(theme::card_style),
+                tooltip::Position::Bottom,
+            )
+            .gap(6),
+        );
+    }
+
+    header_row.into()
 }
 
 fn view_active_party<'a>(

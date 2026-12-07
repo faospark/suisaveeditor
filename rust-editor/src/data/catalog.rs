@@ -259,6 +259,14 @@ pub const SOUND_SET_OPTIONS: &[LabeledOption] = &[
     LabeledOption { id: 7, label: "7: Sound Set 7" },
 ];
 
+pub const BATH_STYLE_OPTIONS: &[LabeledOption] = &[
+    LabeledOption { id: 0, label: "0: Metal Barrel Bath" },
+    LabeledOption { id: 1, label: "1: Wood Bath (Indoor)" },
+    LabeledOption { id: 2, label: "2: Marble Bath (Indoor)" },
+    LabeledOption { id: 3, label: "3: Jungle Bath (Indoor)" },
+    LabeledOption { id: 4, label: "4: Open Air Bath" },
+];
+
 pub const BATH_PAINTING_OPTIONS: &[LabeledOption] = &[
     LabeledOption { id: 0, label: "0: None" },
     LabeledOption { id: 18, label: "18: Graffiti" },
@@ -297,6 +305,124 @@ pub const BATH_ORNAMENT_OPTIONS: &[LabeledOption] = &[
     LabeledOption { id: 49, label: "49: Large Vase" },
     LabeledOption { id: 50, label: "50: Genkaku's Vase" },
 ];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BathPreset {
+    pub id: usize,
+    pub label: &'static str,
+    pub note: &'static str,
+    /// `furo_item[0..7]` item IDs (`None` leaves the existing slot untouched):
+    /// - Girl's Ornaments: 0, 1, 3
+    /// - Boy's Ornaments:  4, 6, 7 (Slot 6 = Men's tub-edge pedestal)
+    /// - Wall Paintings:   2, 5
+    pub slots: [Option<i64>; 8],
+}
+
+impl std::fmt::Display for BathPreset {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.label)
+    }
+}
+
+pub const BATH_PRESETS: &[BathPreset] = &[
+    BathPreset {
+        id: 0,
+        label: "Clear All Slots (Remove Decor)",
+        note: "Clears all 6 ornament pedestals & 2 wall paintings (required before Flik, Viktor, Nina, or Muscle Trio character scenes).",
+        slots: [Some(0), Some(0), Some(0), Some(0), Some(0), Some(0), Some(0), Some(0)],
+    },
+    BathPreset {
+        id: 1,
+        label: "Decor #1: Haunted / Cursed Bath — 6× Hex Doll",
+        note: "Places 6× Hex Doll across all 6 pedestals (Indoor bath; preserves existing wall paintings).",
+        slots: [Some(10), Some(10), None, Some(10), Some(10), None, Some(10), Some(10)],
+    },
+    BathPreset {
+        id: 2,
+        label: "Decor #2: Haunted Graffiti Bath — 6× Hex Doll + 2× Graffiti",
+        note: "Places 6× Hex Doll across all 6 pedestals and 2× Graffiti on wall slots 2 & 5 (Indoor bath; any party).",
+        slots: [Some(10), Some(10), Some(18), Some(10), Some(10), Some(18), Some(10), Some(10)],
+    },
+    BathPreset {
+        id: 3,
+        label: "Decor #3: Giant Tentacle Bath — 6× Octopus Pot",
+        note: "Places 6× Octopus Pot on all 6 pedestals (Requires Abizboah #49 or Rulodia #74 in active party; preserves wall paintings).",
+        slots: [Some(2), Some(2), None, Some(2), Some(2), None, Some(2), Some(2)],
+    },
+    BathPreset {
+        id: 4,
+        label: "Decor #4: Knight vs. Goddess Statues — 3× Goddess + 3× Knight",
+        note: "Places 3× Goddess Statue on Girl's side (0, 1, 3) and 3× Knight Statue on Boy's side (4, 6, 7); preserves wall paintings.",
+        slots: [Some(16), Some(16), None, Some(16), Some(15), None, Some(15), Some(15)],
+    },
+    BathPreset {
+        id: 5,
+        label: "Decor #5: Floating Flower Petals — 6× Flower Vase + 2× Flower Painting",
+        note: "Places 6× Flower Vase on all 6 pedestals and 2× Flower Painting on wall slots 2 & 5.",
+        slots: [Some(3), Some(3), Some(19), Some(3), Some(3), Some(19), Some(3), Some(3)],
+    },
+    BathPreset {
+        id: 6,
+        label: "Decor #6: Peeing Boy Fountain — 1× Peeing Boy (Slot 6)",
+        note: "Places 1× Peeing Boy on the Men's tub-edge pedestal (Slot 6), clears other pedestals, and preserves wall paintings.",
+        slots: [Some(0), Some(0), None, Some(0), Some(0), None, Some(13), Some(0)],
+    },
+    BathPreset {
+        id: 7,
+        label: "Decor #7: Dragon / Mist Bath — 6× Blue Dragon Urn + 2× Landscape Scroll",
+        note: "Places 6× Blue Dragon Urn on all 6 pedestals and 2× Landscape Scroll on wall slots 2 & 5.",
+        slots: [Some(5), Some(5), Some(21), Some(5), Some(5), Some(21), Some(5), Some(5)],
+    },
+    BathPreset {
+        id: 8,
+        label: "Decor #8: Magic Lamp / Genie Bath — 6× Persian Lamp",
+        note: "Places 6× Persian Lamp across all 6 pedestals (Indoor bath; preserves existing wall paintings).",
+        slots: [Some(9), Some(9), None, Some(9), Some(9), None, Some(9), Some(9)],
+    },
+    BathPreset {
+        id: 9,
+        label: "Cutscene #3: Long Chan-Chan & Wakaba — 6× Chinese Dish",
+        note: "Places 6× Chinese Dish on all 6 pedestals (Indoor bath; do NOT put both Long Chan-Chan & Wakaba in party together — 30% chance; preserves wall paintings).",
+        slots: [Some(12), Some(12), None, Some(12), Some(12), None, Some(12), Some(12)],
+    },
+];
+
+pub fn detect_bath_preset(items: &[(usize, i64, i64)]) -> Option<BathPreset> {
+    let mut s = [0i64; 8];
+    for &(slot, item_no, _) in items {
+        if slot < 8 {
+            s[slot] = item_no;
+        }
+    }
+    if s.iter().all(|&id| id == 0) {
+        return Some(BATH_PRESETS[0]);
+    }
+    let orn = [s[0], s[1], s[3], s[4], s[6], s[7]];
+    let pnt = [s[2], s[5]];
+    if orn.iter().all(|&id| id == 10) && pnt.iter().all(|&id| id == 18) {
+        Some(BATH_PRESETS[2])
+    } else if orn.iter().all(|&id| id == 10) {
+        Some(BATH_PRESETS[1])
+    } else if orn.iter().all(|&id| id == 2) {
+        Some(BATH_PRESETS[3])
+    } else if [s[0], s[1], s[3]].iter().all(|&id| id == 16)
+        && [s[4], s[6], s[7]].iter().all(|&id| id == 15)
+    {
+        Some(BATH_PRESETS[4])
+    } else if orn.iter().all(|&id| id == 3) && pnt.iter().all(|&id| id == 19) {
+        Some(BATH_PRESETS[5])
+    } else if orn.iter().all(|&id| id == 5) && pnt.iter().all(|&id| id == 21) {
+        Some(BATH_PRESETS[7])
+    } else if orn.iter().all(|&id| id == 9) {
+        Some(BATH_PRESETS[8])
+    } else if s[6] == 13 {
+        Some(BATH_PRESETS[6])
+    } else if orn.iter().all(|&id| id == 12) {
+        Some(BATH_PRESETS[9])
+    } else {
+        None
+    }
+}
 
 pub const WINDOW_SET_DEFS: &[SetDef] = &[
     SetDef { mask: 0x01, name: "Window Set 1", desc: "Banner Pass — Dropped by Tiger" },
