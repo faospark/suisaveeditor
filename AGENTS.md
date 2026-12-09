@@ -18,3 +18,8 @@
 - **NEVER** include HTML, CSS, JavaScript, or web-dev implementation jargon in `CHANGELOG.md`.
 - Keep bullet nesting strictly **≤ 2 levels deep** (never 3+ levels).
 - Format release dates with abbreviated month names (e.g. `Nov 22, 2026`), not numeric `YYYY-MM-DD`.
+
+### 4. Rust Build & Cache Hygiene (`Cargo Workspace`)
+- The repository is a single Cargo workspace (`Cargo.toml`) with `crates/suisave-core` (shared UI theme, BOM/JSON/backup I/O), `crates/brightshield` (Suikoden II — `BrightShield.exe`), and `crates/souleater` (Suikoden I — `SoulEater.exe`). Legacy Web/Tauri code lives on the `legacy-web-tauri` git branch.
+- Keep `debug = "line-tables-only"` under `[profile.dev]` in root `Cargo.toml` so `iced`/`wgpu` debug builds do not bloat `target/debug/` with full debug symbols.
+- Never rename a Cargo package without running `cargo clean`, and if `target/` grows excessively (e.g., accumulated `incremental/` caches), run `cargo clean` before rebuilding.

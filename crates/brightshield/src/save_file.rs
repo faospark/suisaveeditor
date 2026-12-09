@@ -1,59 +1,7 @@
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 
-/// Returns the dedicated `backups` subfolder inside a save directory.
-pub fn backup_dir_for(save_dir: &Path) -> PathBuf {
-    save_dir.join("backups")
-}
-
-/// Returns the `.bak` backup path for a given save file inside its parent's `backups` subfolder.
-pub fn backup_path_for_save(save_path: &Path) -> PathBuf {
-    let file_name = save_path
-        .file_name()
-        .unwrap_or_default()
-        .to_string_lossy();
-    let parent = save_path.parent().unwrap_or_else(|| Path::new("."));
-    backup_dir_for(parent).join(format!("{}.bak", file_name))
-}
-
-/// Ensures `backups/` exists in `save_dir` and moves any legacy loose `*.bak` files
-/// from `save_dir` root into `save_dir/backups/`.
-pub fn migrate_loose_bak_files(save_dir: &Path) -> usize {
-    if !save_dir.is_dir() {
-        return 0;
-    }
-    let backups_dir = backup_dir_for(save_dir);
-    let _ = std::fs::create_dir_all(&backups_dir);
-
-    let Ok(entries) = std::fs::read_dir(save_dir) else {
-        return 0;
-    };
-    let mut moved = 0usize;
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if !path.is_file() {
-            continue;
-        }
-        let is_bak = path
-            .extension()
-            .and_then(|e| e.to_str())
-            .map(|e| e.eq_ignore_ascii_case("bak"))
-            .unwrap_or(false);
-        if !is_bak {
-            continue;
-        }
-        let Some(fname) = path.file_name() else {
-            continue;
-        };
-        let dest = backups_dir.join(fname);
-        let ok = std::fs::rename(&path, &dest).is_ok()
-            || (std::fs::copy(&path, &dest).is_ok() && std::fs::remove_file(&path).is_ok());
-        if ok {
-            moved += 1;
-        }
-    }
-    moved
-}
+pub use suisave_core::backup::{backup_dir_for, backup_path_for_save, migrate_loose_bak_files};
 
 #[derive(Debug, Clone)]
 pub struct SaveDocument {
@@ -67,38 +15,12 @@ pub struct SaveDocument {
 impl SaveDocument {
     /// Open a JSON save file and silently create a `.bak` copy inside `<parent>/backups/`.
     pub fn open_and_backup(path: PathBuf) -> Result<Self, String> {
-        let raw_content = std::fs::read_to_string(&path)
-            .map_err(|e| format!("Failed to read '{}': {}", path.display(), e))?;
-
-        // Strip UTF-8 BOM (0xEF 0xBB 0xBF) produced by SuikodenFix / SuikodenSaveDecrypter
-        let clean_content = raw_content.trim_start_matches('\u{FEFF}');
-
-        let data: Value = serde_json::from_str(clean_content)
-            .map_err(|e| format!("Invalid JSON save file: {}", e))?;
-
+        let (data, backup_path) = suisave_core::backup::read_save_json_with_backup(&path)?;
         let file_name = path
             .file_name()
             .unwrap_or_default()
             .to_string_lossy()
             .to_string();
-
-        // Ensure backups/ subfolder exists, migrate any legacy .bak files, and write silent .bak inside backups/
-        // Only create .bak on open if it does not already exist so re-opening an edited save never clobbers the pre-edit backup.
-        if let Some(parent) = path.parent() {
-            let _ = migrate_loose_bak_files(parent);
-        }
-        let bak_path = backup_path_for_save(&path);
-        if let Some(bak_parent) = bak_path.parent() {
-            let _ = std::fs::create_dir_all(bak_parent);
-        }
-        let backup_path = if bak_path.is_file() {
-            Some(bak_path)
-        } else {
-            match std::fs::copy(&path, &bak_path) {
-                Ok(_) => Some(bak_path),
-                Err(_) => None,
-            }
-        };
 
         Ok(Self {
             path,
@@ -111,43 +33,9 @@ impl SaveDocument {
 
     /// Save directly to a target path using SuikodenFix-compatible JSON (UTF-8 BOM, \uXXXX escapes, CRLF).
     pub fn save_to(&mut self, target: &Path) -> Result<(), String> {
-        let serialized = serde_json::to_string_pretty(&self.data)
-            .map_err(|e| format!("Failed to serialize JSON: {}", e))?;
-
-        // Escape non-ASCII characters as \uXXXX (matching SuikodenFix / JS editor format)
-        let mut escaped = String::with_capacity(serialized.len());
-        for ch in serialized.chars() {
-            if (ch as u32) >= 0x80 {
-                let mut buf = [0u16; 2];
-                for unit in ch.encode_utf16(&mut buf) {
-                    escaped.push_str(&format!("\\u{:04X}", unit));
-                }
-            } else {
-                escaped.push(ch);
-            }
+        if let Some(bak_path) = suisave_core::backup::write_save_json_with_backup(&self.data, target)? {
+            self.backup_path = Some(bak_path);
         }
-
-        let crlf = escaped.replace("\r\n", "\n").replace('\n', "\r\n");
-
-        let mut bytes = Vec::with_capacity(3 + crlf.len());
-        bytes.extend_from_slice(&[0xEF, 0xBB, 0xBF]);
-        bytes.extend_from_slice(crlf.as_bytes());
-
-        // Preserve the original .bak as immutable: only create backups\<file>.bak if it does not already exist.
-        if target.is_file() {
-            let bak_path = backup_path_for_save(target);
-            if !bak_path.is_file() {
-                if let Some(bak_parent) = bak_path.parent() {
-                    let _ = std::fs::create_dir_all(bak_parent);
-                }
-                if std::fs::copy(target, &bak_path).is_ok() {
-                    self.backup_path = Some(bak_path);
-                }
-            }
-        }
-
-        std::fs::write(target, bytes)
-            .map_err(|e| format!("Failed to write '{}': {}", target.display(), e))?;
 
         self.path = target.to_path_buf();
         self.file_name = target
@@ -1023,33 +911,17 @@ impl SaveDocument {
 
 /// Non-blocking native Open File dialog starting in the previous directory (if any).
 pub async fn pick_open_file_async(last_dir: Option<PathBuf>) -> Option<PathBuf> {
-    let mut dialog = rfd::AsyncFileDialog::new()
-        .add_filter("Suikoden II Save File (*.json)", &["json"])
-        .add_filter("All Files (*.*)", &["*"]);
-
-    if let Some(dir) = last_dir {
-        if dir.exists() {
-            dialog = dialog.set_directory(dir);
-        }
-    }
-
-    dialog.pick_file().await.map(|h| h.path().to_path_buf())
+    suisave_core::backup::pick_open_file_async("Suikoden II Save File (*.json)", last_dir).await
 }
 
 /// Non-blocking native Save As dialog opening directly in the exact source directory.
 pub async fn pick_save_as_file_async(suggested_name: String, source_path: PathBuf) -> Option<PathBuf> {
-    let mut dialog = rfd::AsyncFileDialog::new()
-        .set_file_name(suggested_name)
-        .add_filter("Suikoden II Save File (*.json)", &["json"])
-        .add_filter("All Files (*.*)", &["*"]);
-
-    if let Some(parent) = source_path.parent() {
-        if parent.exists() {
-            dialog = dialog.set_directory(parent);
-        }
-    }
-
-    dialog.save_file().await.map(|h| h.path().to_path_buf())
+    suisave_core::backup::pick_save_as_file_async(
+        "Suikoden II Save File (*.json)",
+        suggested_name,
+        source_path,
+    )
+    .await
 }
 
 /// Complete registry of recruits with associated story/event flags and quest items

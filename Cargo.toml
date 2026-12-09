@@ -1,0 +1,13 @@
+[workspace]
+members = [
+    "crates/suisave-core",
+    "crates/brightshield",
+    "crates/souleater",
+]
+resolver = "2"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2

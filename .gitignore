@@ -8,9 +8,7 @@ notes/
 node_modules/
 
 # Build outputs
-dist/
-src-tauri/target/
-rust-editor/target/
+target/
 release/
 build/
 

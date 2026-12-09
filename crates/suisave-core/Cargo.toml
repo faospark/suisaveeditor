@@ -1,0 +1,10 @@
+[package]
+name = "suisave-core"
+version = "0.1.0"
+edition = "2021"
+description = "Shared core UI theme, SuikodenFix JSON/backup I/O, and helpers for Bright Shield & Soul Eater save editors"
+
+[dependencies]
+iced = { version = "0.13", features = ["image"] }
+rfd = "0.15"
+serde_json = { version = "1.0", features = ["preserve_order"] }

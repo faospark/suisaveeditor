@@ -10,7 +10,7 @@ use crate::theme;
 use crate::views::EditorTab;
 use crate::Message;
 
-const CHANGELOG_MD: &str = include_str!("../../../CHANGELOG.md");
+const CHANGELOG_MD: &str = include_str!("../../../../CHANGELOG.md");
 
 const FONT_BOLD: Font = Font {
     weight: font::Weight::Bold,
