@@ -9,6 +9,7 @@ use iced::{Alignment, Element, Length};
 use crate::data::character_name;
 use crate::env_detect::{GameEnvStatus, SaveSlotSummary, SavesSortMode, SnapshotInfo};
 use crate::gamedata::PortraitCache;
+use crate::i18n;
 use crate::Message;
 use suisave_core::theme;
 
@@ -33,12 +34,12 @@ pub fn view<'a>(
     let header = row![
         column![
             row![
-                text("Suikoden I Saves (gsd1)")
+                text(i18n::tr("saves_title"))
                     .font(theme::FONT_BOLD)
                     .size(22)
                     .color(theme::TEXT_PRIMARY),
                 container(
-                    text(format!("{} found", saves.len()))
+                    text(format!("{} {}", saves.len(), i18n::tr("found_suffix")))
                         .size(11)
                         .color(if saves.is_empty() {
                             theme::TEXT_MUTED
@@ -62,7 +63,7 @@ pub fn view<'a>(
         button(
             row![
                 theme::icon(theme::icons::ARCHIVE, 14.0),
-                text("Full Snapshot (.zip)").size(12),
+                text(i18n::tr("create_snapshot")).size(12),
             ]
             .spacing(6)
             .align_y(Alignment::Center),
@@ -73,7 +74,7 @@ pub fn view<'a>(
         button(
             row![
                 theme::icon(theme::icons::REFRESH, 14.0),
-                text("Refresh").size(12),
+                text(i18n::tr("refresh")).size(12),
             ]
             .spacing(6)
             .align_y(Alignment::Center),
@@ -84,7 +85,7 @@ pub fn view<'a>(
         button(
             row![
                 theme::icon(theme::icons::FOLDER_OPEN, 14.0),
-                text("Open Single File...").size(12),
+                text(i18n::tr("open_single_file")).size(12),
             ]
             .spacing(6)
             .align_y(Alignment::Center),
@@ -122,11 +123,11 @@ pub fn view<'a>(
     let mut snap_col = column![
         row![
             column![
-                text("Full ZIP Backup Snapshots (backups\\)")
+                text(i18n::tr("snapshots_title"))
                     .font(theme::FONT_BOLD)
                     .size(15)
                     .color(theme::accent()),
-                text("Dated ZIP archives of all decrypted gsd1 saves stored inside backups\\.")
+                text(i18n::tr("snapshots_desc"))
                     .size(11)
                     .color(theme::TEXT_MUTED),
             ]
@@ -135,7 +136,7 @@ pub fn view<'a>(
             button(
                 row![
                     theme::icon(theme::icons::ARCHIVE, 14.0),
-                    text("Full Snapshot (.zip)").size(12),
+                    text(i18n::tr("create_snapshot")).size(12),
                 ]
                 .spacing(6)
                 .align_y(Alignment::Center),
@@ -150,7 +151,7 @@ pub fn view<'a>(
 
     if snapshots.is_empty() {
         snap_col = snap_col.push(
-            text("No full ZIP snapshots yet. Click \"Full Snapshot (.zip)\" to archive all saves.")
+            text(i18n::tr("no_snapshots_yet"))
                 .size(12)
                 .color(theme::TEXT_MUTED),
         );
@@ -183,7 +184,7 @@ pub fn view<'a>(
                         .padding([5, 10])
                         .style(theme::secondary_button_style)
                         .on_press(Message::SelectSnapshot(snap.path.clone())),
-                        button(text("Restore All").size(12).color(theme::TEXT_PRIMARY))
+                        button(text(i18n::tr("restore_all")).size(12).color(theme::TEXT_PRIMARY))
                             .padding([5, 10])
                             .style(theme::secondary_button_style)
                             .on_press(Message::RestoreSnapshotAll(snap.path.clone())),
@@ -207,7 +208,7 @@ pub fn view<'a>(
                     .size(13)
                     .color(theme::ACCENT_CYAN),
                 Space::with_width(Length::Fill),
-                button(text("Restore Selected").size(12).color(theme::TEXT_PRIMARY))
+                button(text(i18n::tr("restore_selected")).size(12).color(theme::TEXT_PRIMARY))
                     .padding([5, 12])
                     .style(theme::secondary_button_style)
                     .on_press(Message::RestoreSnapshotSelected(snap.path.clone())),
@@ -244,15 +245,15 @@ pub fn view<'a>(
 
     // Filter & sort toolbar (Search + Most Recent / Slot # toggle buttons)
     let toolbar = row![
-        text_input("Search by filename, hero, castle, or slot #...", search)
+        text_input(i18n::tr("search_saves_placeholder"), search)
             .on_input(Message::SavesSearchChanged)
             .padding(7)
             .size(12)
             .width(Length::Fixed(340.0))
             .style(theme::input_style),
         Space::with_width(Length::Fill),
-        text("Sort:").size(12).color(theme::TEXT_MUTED),
-        button(text("Most Recent").size(12))
+        text(i18n::tr("sort")).size(12).color(theme::TEXT_MUTED),
+        button(text(i18n::tr("most_recent")).size(12))
             .padding([6, 12])
             .style(if sort_mode == SavesSortMode::MostRecent {
                 theme::primary_button_style
@@ -260,7 +261,7 @@ pub fn view<'a>(
                 theme::secondary_button_style
             })
             .on_press(Message::SavesSortChanged(SavesSortMode::MostRecent)),
-        button(text("Slot #").size(12))
+        button(text(i18n::tr("slot_num")).size(12))
             .padding([6, 12])
             .style(if sort_mode == SavesSortMode::SlotNumber {
                 theme::primary_button_style
@@ -347,7 +348,7 @@ pub fn view<'a>(
         content = content.push(grid);
     }
 
-    scrollable(content)
+    scrollable(content.padding(24))
         .height(Length::Fill)
         .style(theme::scrollable_style)
         .into()
@@ -380,7 +381,7 @@ fn save_slot_card<'a>(
 
     if is_active {
         title_row = title_row.push(
-            container(text("LOADED").size(10).color(theme::ACCENT_GREEN))
+            container(text(i18n::tr("loaded_badge")).size(10).color(theme::ACCENT_GREEN))
                 .padding([2, 7])
                 .style(theme::badge_style(theme::ACCENT_GREEN)),
         );
@@ -477,7 +478,7 @@ fn save_slot_card<'a>(
                 button(
                     row![
                         theme::icon(theme::icons::RESTORE, 13.0),
-                        text("Restore .bak").size(11),
+                        text(i18n::tr("restore_bak")).size(11),
                     ]
                     .spacing(5)
                     .align_y(Alignment::Center),

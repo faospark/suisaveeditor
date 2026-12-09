@@ -3,6 +3,7 @@
 mod data;
 mod env_detect;
 mod gamedata;
+mod i18n;
 mod save_file;
 mod views;
 
@@ -23,6 +24,7 @@ use env_detect::{
     AppSettings, GameEnvStatus, SaveSlotSummary, SavesSortMode, SnapshotInfo,
 };
 use gamedata::PortraitCache;
+use i18n::AppLanguage;
 use save_file::SaveDocument;
 use suisave_core::backup::{pick_open_file_async, pick_save_as_file_async};
 use suisave_core::theme::{self, AccentTheme, BaseTheme};
@@ -122,6 +124,7 @@ struct App {
 impl Default for App {
     fn default() -> Self {
         let settings = AppSettings::load();
+        i18n::set_language(settings.language);
         theme::set_base_theme(settings.base_theme);
         theme::set_accent(settings.accent_theme);
 
@@ -274,6 +277,7 @@ pub enum Message {
     ApplyCustomGameDir,
     ResetCustomGameDir,
     ToggleEditSave(bool),
+    SetLanguage(AppLanguage),
     SetBaseTheme(BaseTheme),
     SetAccentTheme(AccentTheme),
 }
@@ -898,6 +902,11 @@ impl App {
                     }
                 }
             }
+            Message::SetLanguage(lang) => {
+                self.settings.language = lang;
+                i18n::set_language(lang);
+                let _ = self.settings.save();
+            }
             Message::SetBaseTheme(base) => {
                 self.settings.base_theme = base;
                 theme::set_base_theme(base);
@@ -918,7 +927,8 @@ impl App {
         let status_badge = if let Some(doc) = &self.doc {
             let mut label = doc.file_name.clone();
             if doc.dirty {
-                label.push_str(" • Unsaved");
+                label.push_str(" • ");
+                label.push_str(i18n::tr("unsaved_changes"));
             }
             let badge_color = if doc.dirty {
                 theme::ACCENT_GOLD
@@ -929,13 +939,13 @@ impl App {
                 .padding([5, 10])
                 .style(theme::badge_style(badge_color))
         } else {
-            container(text("No file loaded").size(12).color(theme::TEXT_MUTED))
+            container(text(i18n::tr("no_file_loaded")).size(12).color(theme::TEXT_MUTED))
                 .padding([5, 10])
                 .style(theme::badge_style(theme::TEXT_MUTED))
         };
 
         let mut bar_row = row![
-            text("Soul Eater Save Editor")
+            text(i18n::tr("app_title"))
                 .size(20)
                 .color(theme::accent()),
             Space::with_width(Length::Fixed(12.0)),
@@ -964,7 +974,7 @@ impl App {
             let open_btn = button(
                 row![
                     theme::icon(theme::icons::FOLDER_OPEN, 15.0),
-                    text("Open...").size(13),
+                    text(i18n::tr("open_save")).size(13),
                 ]
                 .spacing(6)
                 .align_y(Alignment::Center),
@@ -976,7 +986,7 @@ impl App {
             let mut save_btn = button(
                 row![
                     theme::icon(theme::icons::SAVE, 15.0),
-                    text("Save").size(13),
+                    text(i18n::tr("save")).size(13),
                 ]
                 .spacing(6)
                 .align_y(Alignment::Center),
@@ -991,7 +1001,7 @@ impl App {
             let mut save_as_btn = button(
                 row![
                     theme::icon(theme::icons::SAVE_AS, 15.0),
-                    text("Save As...").size(13),
+                    text(i18n::tr("save_as")).size(13),
                 ]
                 .spacing(6)
                 .align_y(Alignment::Center),
@@ -1012,7 +1022,7 @@ impl App {
             .width(Length::Fill)
             .style(theme::top_bar_style);
 
-        let mut nav_col = column![text("EDITORS").size(11).color(theme::TEXT_MUTED)].spacing(4);
+        let mut nav_col = column![text(i18n::tr("editors")).size(11).color(theme::TEXT_MUTED)].spacing(4);
 
         for tab in Tab::ALL {
             if tab == Tab::Settings {
@@ -1020,7 +1030,7 @@ impl App {
                     .push(Space::with_height(Length::Fixed(10.0)))
                     .push(horizontal_rule(1))
                     .push(Space::with_height(Length::Fixed(10.0)))
-                    .push(text("TOOLS").size(11).color(theme::TEXT_MUTED));
+                    .push(text(i18n::tr("tools")).size(11).color(theme::TEXT_MUTED));
             }
             let disabled = tab.requires_save() && !has_save;
             let active = self.active_tab == tab;
@@ -1106,8 +1116,7 @@ impl App {
 
         let main_area = container(body)
             .width(Length::Fill)
-            .height(Length::Fill)
-            .padding(20);
+            .height(Length::Fill);
 
         let base_layout: Element<'_, Message> = column![
             top_bar,

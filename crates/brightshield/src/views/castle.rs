@@ -33,7 +33,7 @@ pub fn view<'a>(
 
     let content = column![
         column![
-            text("Castle Facilities & Upgrades")
+            text(crate::i18n::tr("castle_facilities_header"))
                 .size(22)
                 .color(theme::TEXT_PRIMARY),
             text("Tessai's Blacksmith Hammers, Guardian Deity, Tony's Farm, Yuzu's Pasture, Tenkou's Window Sets, Connell's Sound Sets, Library Books, Bath Items, Fishing Board, and Suggestion Box.")
@@ -105,7 +105,7 @@ fn view_tessai_hammers<'a>(
     header = header
         .push(
             column![
-                text("Tessai's Blacksmith Hammers (event_flag[143] Bits 3–6)")
+                text(crate::i18n::tr("tessai_hammers"))
                     .size(15)
                     .color(theme::ACCENT_GOLD),
                 text(format!(
@@ -142,7 +142,7 @@ fn view_tessai_hammers<'a>(
                 143,
                 ((flag | 0x78) as i64).to_string(),
             )),
-        button(text("Clear All").size(11))
+        button(text(crate::i18n::tr("clear_all")).size(11))
             .padding([5, 10])
             .style(theme::secondary_button_style)
             .on_press(Message::SetArrayIntField(
@@ -304,7 +304,7 @@ fn view_yuzu_pasture<'a>(
     header = header
         .push(
             column![
-                text("Livestock Delivered to Castle Pasture (Yuzu)")
+                text(crate::i18n::tr("yuzu_pasture"))
                     .size(15)
                     .color(theme::ACCENT_GOLD),
                 text("Check animals delivered to Yuzu (food_num[4..7]); pasture spawn flags across hon_flag[31..33] sync automatically.")
@@ -640,7 +640,7 @@ fn view_farm_ranch<'a>(
     header = header
         .push(
             column![
-                text("Tony's Vegetable Farm (food_num[0..3])")
+                text(crate::i18n::tr("tony_farm"))
                     .size(15)
                     .color(theme::ACCENT_GOLD),
                 text("Check seedlings delivered to Tony (food_num[0..3]); farm plot flags across hon_flag[30..31] sync automatically.")
@@ -710,7 +710,7 @@ fn view_window_sets<'a>(
     }
     header = header
         .push(
-            text("Tenkou's Window Sets & Frame Customization")
+            text(crate::i18n::tr("tenkou_windows"))
                 .size(15)
                 .color(theme::ACCENT_GOLD),
         )
@@ -798,7 +798,7 @@ fn view_window_sets<'a>(
                 77,
                 ((flag | 0x7F) as i64).to_string(),
             )),
-        button(text("Clear All").size(11))
+        button(text(crate::i18n::tr("clear_all")).size(11))
             .padding([5, 10])
             .style(theme::secondary_button_style)
             .on_press(Message::SetArrayIntField(
@@ -873,7 +873,7 @@ fn view_sound_sets<'a>(
     }
     header = header
         .push(
-            text("Connell's Sound Sets & Audio Customization")
+            text(crate::i18n::tr("connell_sounds"))
                 .size(15)
                 .color(theme::ACCENT_GOLD),
         )
@@ -922,7 +922,7 @@ fn view_sound_sets<'a>(
                 78,
                 ((flag | 0x7F) as i64).to_string(),
             )),
-        button(text("Clear All").size(11))
+        button(text(crate::i18n::tr("clear_all")).size(11))
             .padding([5, 10])
             .style(theme::secondary_button_style)
             .on_press(Message::SetArrayIntField(
@@ -1027,7 +1027,7 @@ fn view_library_books<'a>(
                 )),
         )
         .push(
-            button(text("Clear All").size(11))
+            button(text(crate::i18n::tr("clear_all")).size(11))
                 .padding([5, 10])
                 .style(theme::secondary_button_style)
                 .on_press(Message::SetIntField(
@@ -1283,7 +1283,7 @@ fn view_fishing_records<'a>(
     }
     header = header
         .push(
-            text("Yam Koo's Fishing Record Board (tsuri_data)")
+            text(crate::i18n::tr("yamkoo_fishing"))
                 .size(15)
                 .color(theme::ACCENT_GOLD),
         )
@@ -1467,7 +1467,7 @@ fn view_suggestion_box<'a>(
     container(
         column![
             row![
-                text("Castle Suggestion Box (Meyasubako / meyasu_data)")
+                text(crate::i18n::tr("suggestion_box"))
                     .size(15)
                     .color(theme::ACCENT_GOLD),
                 Space::with_width(Length::Fill),
@@ -1545,7 +1545,7 @@ fn view_suggestion_box<'a>(
                 .size(13)
                 .color(theme::ACCENT_CYAN),
                 Space::with_width(Length::Fill),
-                text_input("Filter character by name or ID...", search)
+                text_input(crate::i18n::tr("search_char_placeholder"), search)
                     .on_input(Message::SetSuggestionSearch)
                     .padding(6)
                     .size(12)

@@ -36,14 +36,14 @@ impl Tab {
 
     pub fn label(self) -> &'static str {
         match self {
-            Tab::Saves => "Saves",
-            Tab::General => "General",
-            Tab::Stars => "108 Stars",
-            Tab::Combatants => "Combatants",
-            Tab::Inventory => "Key Items & Warehouse",
-            Tab::Castle => "Castle HQ",
-            Tab::Flags => "Flags",
-            Tab::Settings => "Settings",
+            Tab::Saves => crate::i18n::tr("tab_saves"),
+            Tab::General => crate::i18n::tr("tab_general"),
+            Tab::Stars => crate::i18n::tr("tab_stars"),
+            Tab::Combatants => crate::i18n::tr("tab_combatants"),
+            Tab::Inventory => crate::i18n::tr("tab_warehouse"),
+            Tab::Castle => crate::i18n::tr("tab_castle"),
+            Tab::Flags => crate::i18n::tr("tab_flags"),
+            Tab::Settings => crate::i18n::tr("tab_settings"),
         }
     }
 

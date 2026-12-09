@@ -75,14 +75,14 @@ impl RecruitStatus {
 impl fmt::Display for RecruitStatus {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            RecruitStatus::NotRecruited => write!(f, "0 - Not Recruited"),
-            RecruitStatus::SpokeTo => write!(f, "1 - Spoke To"),
-            RecruitStatus::AutoJoin => write!(f, "70 - Auto Join"),
-            RecruitStatus::ManualRecruit => write!(f, "71 - Recruited"),
-            RecruitStatus::EventLocked => write!(f, "86 - Event Locked"),
-            RecruitStatus::Deceased => write!(f, "212 - Deceased"),
-            RecruitStatus::OnLeave => write!(f, "213 - On Leave"),
-            RecruitStatus::Custom(v) => write!(f, "{} - Custom", v),
+            RecruitStatus::NotRecruited => write!(f, "{}", crate::i18n::tr("status_not_recruited")),
+            RecruitStatus::SpokeTo => write!(f, "{}", crate::i18n::tr("status_spoke_to")),
+            RecruitStatus::AutoJoin => write!(f, "{}", crate::i18n::tr("status_auto_join")),
+            RecruitStatus::ManualRecruit => write!(f, "{}", crate::i18n::tr("status_recruited")),
+            RecruitStatus::EventLocked => write!(f, "{}", crate::i18n::tr("status_event_locked")),
+            RecruitStatus::Deceased => write!(f, "{}", crate::i18n::tr("status_deceased")),
+            RecruitStatus::OnLeave => write!(f, "{}", crate::i18n::tr("status_on_leave")),
+            RecruitStatus::Custom(v) => write!(f, "{v}"),
         }
     }
 }

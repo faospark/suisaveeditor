@@ -216,6 +216,7 @@ pub fn detect_game_env(custom_dir: Option<&Path>) -> GameEnvStatus {
     let plugins_dir = dir.join("BepInEx").join("plugins");
     let suikodenfix_path = if plugins_dir.is_dir() {
         find_plugin_dll(&plugins_dir, "suikodenfix", 0)
+            .or_else(|| find_plugin_dll(&plugins_dir, "suikoden_fix", 0))
     } else {
         None
     };

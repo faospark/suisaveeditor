@@ -5,6 +5,7 @@ use iced::{Alignment, Element, Length};
 
 use crate::data::character_name;
 use crate::gamedata::{PortraitCache, RecruitStatus};
+use crate::i18n;
 use crate::save_file::SaveDocument;
 use crate::Message;
 use suisave_core::theme;
@@ -31,11 +32,11 @@ impl StarsFilter {
 impl std::fmt::Display for StarsFilter {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            StarsFilter::All => write!(f, "All"),
-            StarsFilter::Recruited => write!(f, "Recruited (9)"),
-            StarsFilter::NotRecruited => write!(f, "Not Recruited (0)"),
-            StarsFilter::Away => write!(f, "Away (8)"),
-            StarsFilter::Dead => write!(f, "Dead (10)"),
+            StarsFilter::All => write!(f, "{}", i18n::tr("all")),
+            StarsFilter::Recruited => write!(f, "{}", i18n::tr("filter_recruited")),
+            StarsFilter::NotRecruited => write!(f, "{}", i18n::tr("filter_not_recruited")),
+            StarsFilter::Away => write!(f, "{}", i18n::tr("filter_away")),
+            StarsFilter::Dead => write!(f, "{}", i18n::tr("filter_dead")),
         }
     }
 }
@@ -77,13 +78,14 @@ pub fn view<'a>(
 
     let header = row![
         column![
-            text("Recruits (108 Stars, Ted & Odessa)")
+            text(i18n::tr("stars_header"))
                 .font(theme::FONT_BOLD)
                 .size(20)
                 .color(theme::TEXT_PRIMARY),
             text(format!(
-                "Showing {} of {total} • Recruited: {recruited} / 108",
-                matching.len()
+                "{} / {total} • {}: {recruited} / 108",
+                matching.len(),
+                i18n::tr("stars_label")
             ))
             .size(12)
             .color(theme::ACCENT_CYAN),
@@ -91,7 +93,7 @@ pub fn view<'a>(
         .spacing(4),
         Space::with_width(Length::Fill),
         button(
-            text("Recruit All Missing (0 -> 9)")
+            text(i18n::tr("recruit_all_missing"))
                 .size(12)
                 .color(theme::TEXT_PRIMARY),
         )
@@ -116,7 +118,7 @@ pub fn view<'a>(
     .style(theme::card_style);
 
     let toolbar = row![
-        text_input("Search character name or ID...", search)
+        text_input(i18n::tr("search_char_placeholder"), search)
             .on_input(Message::StarsSearchChanged)
             .padding([7, 10])
             .size(13)
@@ -143,15 +145,13 @@ pub fn view<'a>(
         grid = grid.push(r);
     }
 
-    column![
-        header,
-        note_card,
-        toolbar,
-        scrollable(grid)
-            .height(Length::Fill)
-            .style(theme::scrollable_style),
-    ]
-    .spacing(10)
+    scrollable(
+        column![header, note_card, toolbar, grid]
+            .spacing(12)
+            .padding(24),
+    )
+    .height(Length::Fill)
+    .style(theme::scrollable_style)
     .into()
 }
 

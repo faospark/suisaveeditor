@@ -3,6 +3,7 @@ use iced::widget::{
 };
 use iced::{Alignment, Element, Length};
 
+use crate::i18n;
 use crate::save_file::SaveDocument;
 use crate::Message;
 use suisave_core::theme;
@@ -13,7 +14,7 @@ pub fn view<'a>(doc: &'a SaveDocument, search: &'a str) -> Element<'a, Message> 
 
     let header = row![
         column![
-            text("Event Flags (tmpEventFlagS)")
+            text(i18n::tr("flags_header"))
                 .font(theme::FONT_BOLD)
                 .size(20)
                 .color(theme::TEXT_PRIMARY),
@@ -23,7 +24,7 @@ pub fn view<'a>(doc: &'a SaveDocument, search: &'a str) -> Element<'a, Message> 
         ]
         .spacing(4),
         Space::with_width(Length::Fill),
-        text_input("Filter by index (e.g. 36)...", search)
+        text_input(i18n::tr("flags_filter_placeholder"), search)
             .on_input(Message::FlagsSearchChanged)
             .width(Length::Fixed(220.0))
             .padding([7, 10])
@@ -78,7 +79,7 @@ pub fn view<'a>(doc: &'a SaveDocument, search: &'a str) -> Element<'a, Message> 
                             .size(13)
                             .color(theme::TEXT_PRIMARY),
                         if note.is_empty() {
-                            text("Raw event bitfield").size(11).color(theme::TEXT_MUTED)
+                            text(i18n::tr("raw_event_bitfield")).size(11).color(theme::TEXT_MUTED)
                         } else {
                             text(note).size(11).color(theme::ACCENT_CYAN)
                         },
@@ -104,10 +105,11 @@ pub fn view<'a>(doc: &'a SaveDocument, search: &'a str) -> Element<'a, Message> 
 
     column![
         header,
-        scrollable(rows_col)
+        scrollable(rows_col.padding(iced::Padding { top: 0.0, right: 14.0, bottom: 0.0, left: 0.0 }))
             .height(Length::Fill)
             .style(theme::scrollable_style),
     ]
     .spacing(10)
+    .padding(24)
     .into()
 }

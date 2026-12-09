@@ -4,9 +4,10 @@ use iced::widget::{
 use iced::{Alignment, Element, Length};
 
 use crate::data::{
-    find_option, NamedOption, BATH_PAINTING_OPTIONS, BATH_URN_OPTIONS,
+    bath_painting_options, bath_urn_options, find_option, item_name, NamedOption,
 };
 use crate::gamedata::PortraitCache;
+use crate::i18n;
 use crate::save_file::SaveDocument;
 use crate::Message;
 use suisave_core::theme;
@@ -66,27 +67,68 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
     let win_count = (win_mask & 0x0F).count_ones();
     let snd_count = (snd_mask & 0x0F).count_ones();
 
-    let mut win_checks = row![].spacing(14);
-    for bit in 0..4 {
-        let checked = (win_mask & (1 << bit)) != 0;
-        win_checks = win_checks.push(
-            checkbox(format!("Window Set {bit}"), checked)
-                .on_toggle(move |val| Message::ToggleWindowSetBit(bit, val))
-                .size(16)
-                .text_size(13),
-        );
+    let win_locs = [
+        (95, "Secret Factory (Chest)"),
+        (96, "Scarleticia Castle (Chest)"),
+        (97, "Dragon Knight's Fortress (Chest)"),
+        (98, "Shasarazade (Sunshine King drop)"),
+    ];
+    let mut win_grid = column![].spacing(6);
+    for chunk_idx in 0..2 {
+        let mut r = row![].spacing(8);
+        for sub in 0..2 {
+            let bit = chunk_idx * 2 + sub;
+            let (item_id, loc) = win_locs[bit];
+            let checked = (win_mask & (1 << bit)) != 0;
+            r = r.push(
+                container(
+                    column![
+                        checkbox(item_name(item_id), checked)
+                            .on_toggle(move |val| Message::ToggleWindowSetBit(bit, val))
+                            .size(15)
+                            .text_size(12),
+                        text(loc).size(10).color(theme::TEXT_MUTED),
+                    ]
+                    .spacing(3),
+                )
+                .padding([7, 10])
+                .width(Length::FillPortion(1))
+                .style(theme::empty_slot_card_style),
+            );
+        }
+        win_grid = win_grid.push(r);
     }
 
-    let mut snd_checks = row![].spacing(14);
-    let sound_labels = ["Set 0 (Voices)", "Set 1 (Animals)", "Set 2 (Instr.)", "Set 3 (Drums)"];
-    for bit in 0..4 {
-        let checked = (snd_mask & (1 << bit)) != 0;
-        snd_checks = snd_checks.push(
-            checkbox(sound_labels[bit], checked)
-                .on_toggle(move |val| Message::ToggleSoundSetBit(bit, val))
-                .size(16)
-                .text_size(13),
-        );
+    let snd_locs = [
+        (91, "Voices", "Soniere Prison (Chest)"),
+        (92, "Animals", "Neclord's Castle (Chest)"),
+        (93, "Instruments", "Seek Valley (Chest)"),
+        (94, "Drums", "Shasarazade (Siren drop)"),
+    ];
+    let mut snd_grid = column![].spacing(6);
+    for chunk_idx in 0..2 {
+        let mut r = row![].spacing(8);
+        for sub in 0..2 {
+            let bit = chunk_idx * 2 + sub;
+            let (item_id, kind, loc) = snd_locs[bit];
+            let checked = (snd_mask & (1 << bit)) != 0;
+            r = r.push(
+                container(
+                    column![
+                        checkbox(format!("{} ({kind})", item_name(item_id)), checked)
+                            .on_toggle(move |val| Message::ToggleSoundSetBit(bit, val))
+                            .size(15)
+                            .text_size(12),
+                        text(loc).size(10).color(theme::TEXT_MUTED),
+                    ]
+                    .spacing(3),
+                )
+                .padding([7, 10])
+                .width(Length::FillPortion(1))
+                .style(theme::empty_slot_card_style),
+            );
+        }
+        snd_grid = snd_grid.push(r);
     }
 
     let ui_sets_card = container(
@@ -97,8 +139,8 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
                         staff_header(
                             portraits,
                             87,
-                            "Window Sets Collected",
-                            "Window • tmpEventFlagS[36] bits 0–3"
+                            i18n::tr("window_sets_title"),
+                            "Window (Warriors' Village) • Default style built-in; 4 bonus sets"
                         ),
                         Space::with_width(Length::Fill),
                         container(
@@ -108,14 +150,14 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
                         )
                         .padding([3, 8])
                         .style(theme::badge_style(theme::ACCENT_GOLD)),
-                        button(text("Unlock All 4").size(11).color(theme::TEXT_PRIMARY))
+                        button(text(i18n::tr("unlock_all_4")).size(11).color(theme::TEXT_PRIMARY))
                             .padding([4, 10])
                             .style(theme::secondary_button_style)
                             .on_press(Message::UnlockAllWindowSets),
                     ]
                     .spacing(8)
                     .align_y(Alignment::Center),
-                    win_checks,
+                    win_grid,
                 ]
                 .spacing(10)
                 .width(Length::FillPortion(1)),
@@ -124,8 +166,8 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
                         staff_header(
                             portraits,
                             86,
-                            "Sound Sets Collected",
-                            "Melodye • tmpEventFlagS[36] bits 4–7"
+                            i18n::tr("sound_sets_title"),
+                            "Melodye (Kirov) • Default sound built-in; 4 bonus sets"
                         ),
                         Space::with_width(Length::Fill),
                         container(
@@ -135,14 +177,14 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
                         )
                         .padding([3, 8])
                         .style(theme::badge_style(theme::ACCENT_CYAN)),
-                        button(text("Unlock All 4").size(11).color(theme::TEXT_PRIMARY))
+                        button(text(i18n::tr("unlock_all_4")).size(11).color(theme::TEXT_PRIMARY))
                             .padding([4, 10])
                             .style(theme::secondary_button_style)
                             .on_press(Message::UnlockAllSoundSets),
                     ]
                     .spacing(8)
                     .align_y(Alignment::Center),
-                    snd_checks,
+                    snd_grid,
                 ]
                 .spacing(10)
                 .width(Length::FillPortion(1)),
@@ -155,15 +197,40 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
     .padding(14)
     .style(theme::card_style);
 
-    let mut books_row = row![].spacing(14);
-    for bit in 0..8 {
-        let checked = (tosyokan & (1 << bit)) != 0;
-        books_row = books_row.push(
-            checkbox(format!("Vol. {}", bit + 1), checked)
-                .on_toggle(move |val| Message::ToggleOldBook(bit, val))
-                .size(16)
-                .text_size(13),
-        );
+    let book_locs = [
+        (106, "Pannu Yakuta Castle (Chest)"),
+        (107, "Qlon Caves / Cave of the Past (Chest)"),
+        (108, "Qlon Temple (Bookshelf)"),
+        (109, "Dragon Knight's Fortress (Bookshelf)"),
+        (110, "Dragon's Den (Chest)"),
+        (111, "Soniere Prison (Chest)"),
+        (112, "Northern Checkpoint (Chest)"),
+        (113, "Kalekka (Chest)"),
+    ];
+    let mut books_grid = column![].spacing(6);
+    for row_idx in 0..2 {
+        let mut r = row![].spacing(8);
+        for col_idx in 0..4 {
+            let bit = row_idx * 4 + col_idx;
+            let (item_id, loc) = book_locs[bit];
+            let checked = (tosyokan & (1 << bit)) != 0;
+            r = r.push(
+                container(
+                    column![
+                        checkbox(item_name(item_id), checked)
+                            .on_toggle(move |val| Message::ToggleOldBook(bit, val))
+                            .size(15)
+                            .text_size(12),
+                        text(loc).size(10).color(theme::TEXT_MUTED),
+                    ]
+                    .spacing(3),
+                )
+                .padding([7, 10])
+                .width(Length::FillPortion(1))
+                .style(theme::empty_slot_card_style),
+            );
+        }
+        books_grid = books_grid.push(r);
     }
 
     let books_card = container(
@@ -172,17 +239,17 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
                 staff_header(
                     portraits,
                     93,
-                    "Library Old Books",
-                    "Hugo • shiro_data.tosyokan"
+                    i18n::tr("old_books_title"),
+                    "Hugo (Qlon Temple) • shiro_data.tosyokan"
                 ),
                 Space::with_width(Length::Fill),
-                button(text("Unlock All 8").size(12).color(theme::TEXT_PRIMARY))
+                button(text(i18n::tr("unlock_all_8")).size(12).color(theme::TEXT_PRIMARY))
                     .padding([5, 12])
                     .style(theme::secondary_button_style)
                     .on_press(Message::UnlockAllOldBooks),
             ]
             .align_y(Alignment::Center),
-            books_row,
+            books_grid,
         ]
         .spacing(10),
     )
@@ -190,26 +257,50 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
     .padding(14)
     .style(theme::card_style);
 
-    let paint_names = [
-        "Red", "Blue", "Yellow", "White", "Black", "Green", "Pink", "Complete (Bit 7)",
+    let paint_defs: [(Option<i64>, &str, &str); 8] = [
+        (Some(99), "Red", "Scarleticia Castle (Chest)"),
+        (Some(100), "Blue", "Rikon Item Shop"),
+        (Some(101), "Yellow", "Teien Item Shop"),
+        (Some(102), "Green", "Neclord's Castle (Chest)"),
+        (Some(103), "White", "Lepant's Mansion, Kouan (Chest)"),
+        (Some(104), "Black", "Liukan's Hermitage (Chest)"),
+        (Some(105), "Pink", "Moravia Castle (Chest)"),
+        (None, "Complete (Bit 7)", "All 7 paints finished"),
     ];
-    let mut painted_row = row![].spacing(12);
-    let mut turned_row = row![].spacing(12);
-    for bit in 0..8 {
-        let p_checked = (hekiga_painted & (1 << bit)) != 0;
-        let t_checked = (hekiga_turned & (1 << bit)) != 0;
-        painted_row = painted_row.push(
-            checkbox(paint_names[bit], p_checked)
-                .on_toggle(move |val| Message::ToggleHekigaBit(0, bit, val))
-                .size(15)
-                .text_size(12),
-        );
-        turned_row = turned_row.push(
-            checkbox(paint_names[bit], t_checked)
-                .on_toggle(move |val| Message::ToggleHekigaBit(1, bit, val))
-                .size(15)
-                .text_size(12),
-        );
+    let mut paints_grid = column![].spacing(6);
+    for row_idx in 0..2 {
+        let mut r = row![].spacing(8);
+        for col_idx in 0..4 {
+            let bit = row_idx * 4 + col_idx;
+            let (item_id_opt, fallback, loc) = paint_defs[bit];
+            let label = item_id_opt.map(item_name).unwrap_or(fallback);
+            let p_checked = (hekiga_painted & (1 << bit)) != 0;
+            let t_checked = (hekiga_turned & (1 << bit)) != 0;
+            r = r.push(
+                container(
+                    column![
+                        text(label).size(12).color(theme::TEXT_PRIMARY),
+                        text(loc).size(10).color(theme::TEXT_MUTED),
+                        row![
+                            checkbox("Turned In", t_checked)
+                                .on_toggle(move |val| Message::ToggleHekigaBit(1, bit, val))
+                                .size(14)
+                                .text_size(11),
+                            checkbox("Painted", p_checked)
+                                .on_toggle(move |val| Message::ToggleHekigaBit(0, bit, val))
+                                .size(14)
+                                .text_size(11),
+                        ]
+                        .spacing(10),
+                    ]
+                    .spacing(4),
+                )
+                .padding([7, 10])
+                .width(Length::FillPortion(1))
+                .style(theme::empty_slot_card_style),
+            );
+        }
+        paints_grid = paints_grid.push(r);
     }
 
     let mural_card = container(
@@ -218,22 +309,19 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
                 staff_header(
                     portraits,
                     94,
-                    "Ivanov's Mural & Paints",
-                    "Ivanov • shiro_data.hekiga"
+                    i18n::tr("mural_title"),
+                    "Ivanov (Scarleticia Castle) • shiro_data.hekiga[0..1]"
                 ),
                 Space::with_width(Length::Fill),
-                button(text("Complete Mural").size(12).color(theme::TEXT_PRIMARY))
+                button(text(i18n::tr("complete_mural")).size(12).color(theme::TEXT_PRIMARY))
                     .padding([5, 12])
                     .style(theme::secondary_button_style)
                     .on_press(Message::CompleteMural),
             ]
             .align_y(Alignment::Center),
-            text("Painted Bits (hekiga[0])").size(12).color(theme::TEXT_MUTED),
-            painted_row,
-            text("Turned In Bits (hekiga[1])").size(12).color(theme::TEXT_MUTED),
-            turned_row,
+            paints_grid,
         ]
-        .spacing(8),
+        .spacing(10),
     )
     .width(Length::Fill)
     .padding(14)
@@ -242,6 +330,7 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
     let mut urn_rows = column![].spacing(8);
     for r_idx in 0..2 {
         let mut r = row![].spacing(10);
+        let urn_opts = bath_urn_options();
         for c_idx in 0..3 {
             let slot = r_idx * 3 + c_idx;
             let val = doc.furo(slot);
@@ -251,8 +340,8 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
                         .size(11)
                         .color(theme::TEXT_MUTED),
                     pick_list(
-                        BATH_URN_OPTIONS,
-                        Some(find_option(BATH_URN_OPTIONS, val)),
+                        urn_opts.clone(),
+                        Some(find_option(&urn_opts, val)),
                         move |opt: NamedOption| Message::SetFuroSlot(slot, opt.id)
                     )
                     .width(Length::Fill)
@@ -268,14 +357,15 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
         urn_rows = urn_rows.push(r);
     }
 
+    let painting_opts = bath_painting_options();
     let wall_row = row![
         column![
-            text("Wall Painting 1 (Slot 7)")
+            text(i18n::tr("wall_painting_1"))
                 .size(11)
                 .color(theme::TEXT_MUTED),
             pick_list(
-                BATH_PAINTING_OPTIONS,
-                Some(find_option(BATH_PAINTING_OPTIONS, doc.furo(6))),
+                painting_opts.clone(),
+                Some(find_option(&painting_opts, doc.furo(6))),
                 |opt: NamedOption| Message::SetFuroSlot(6, opt.id)
             )
             .width(Length::Fill)
@@ -287,12 +377,12 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
         .spacing(4)
         .width(Length::FillPortion(1)),
         column![
-            text("Wall Painting 2 (Slot 8)")
+            text(i18n::tr("wall_painting_2"))
                 .size(11)
                 .color(theme::TEXT_MUTED),
             pick_list(
-                BATH_PAINTING_OPTIONS,
-                Some(find_option(BATH_PAINTING_OPTIONS, doc.furo(7))),
+                painting_opts.clone(),
+                Some(find_option(&painting_opts, doc.furo(7))),
                 |opt: NamedOption| Message::SetFuroSlot(7, opt.id)
             )
             .width(Length::Fill)
@@ -308,12 +398,6 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
 
     let bath_card = container(
         column![
-            staff_header(
-                portraits,
-                95,
-                "Bathhouse Decor",
-                "Sansuke • shiro_data.furo[8]"
-            ),
             row![
                 staff_header(
                     portraits,
@@ -332,7 +416,7 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
             ]
             .align_y(Alignment::Center),
             column![
-                text("Bathhouse / Castle Level (shiro_data.level)")
+                text(i18n::tr("castle_level"))
                     .size(11)
                     .color(theme::TEXT_MUTED),
                 pick_list(
@@ -358,7 +442,7 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
 
     scrollable(
         column![
-            text("Castle HQ & Collectibles")
+            text(i18n::tr("castle_header"))
                 .font(theme::FONT_BOLD)
                 .size(20)
                 .color(theme::TEXT_PRIMARY),
@@ -367,7 +451,8 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
             books_card,
             mural_card,
         ]
-        .spacing(12),
+        .spacing(12)
+        .padding(24),
     )
     .height(Length::Fill)
     .style(theme::scrollable_style)

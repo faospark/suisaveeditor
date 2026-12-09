@@ -468,6 +468,68 @@ pub fn tr(key: &str) -> &'static str {
         "none" => pick(["None", "なし", "Keine", "Ninguno", "Aucun", "Nessuno", "无", "無", "Tidak Ada"]),
         "empty" => pick(["(Empty)", "(空き)", "(Leer)", "(Vacío)", "(Vide)", "(Vuoto)", "(空)", "(空)", "(Kosong)"]),
         "unknown" => pick(["Unknown", "不明", "Unbekannt", "Desconocido", "Inconnu", "Sconosciuto", "未知", "未知", "Tidak Diketahui"]),
+        "warning" => pick(["Warning", "注意", "Warnung", "Advertencia", "Avertissement", "Avviso", "警告", "警告", "Peringatan"]),
+        "clear_all" => pick(["Clear All", "すべて解除", "Alle leeren", "Limpiar todo", "Tout effacer", "Cancella tutto", "全部清除", "全部清除", "Hapus Semua"]),
+
+        // Recruits view
+        "recruits_header" => pick(["Recruits (108 Stars & Extras)", "仲間一覧 (108星・その他)", "Rekruten (108 Sterne & Extras)", "Reclutados (108 Estrellas y extras)", "Recrues (108 Étoiles et extras)", "Reclute (108 Stelle ed extra)", "已招募角色 (108星与额外角色)", "已招募角色 (108星與額外角色)", "Rekrutan (108 Bintang & Ekstra)"]),
+        "recruitment_mods" => pick(["Recruitment Mods:", "仲間Mod設定:", "Rekrutierungs-Mods:", "Mods de reclutamiento:", "Mods de recrutement :", "Mod reclutamento:", "招募 Mod:", "招募 Mod:", "Mod Rekrutmen:"]),
+        "search_char_placeholder" => pick(["Search character by name or ID...", "キャラクター名またはIDで検索...", "Charaktername oder ID suchen...", "Buscar personaje por nombre o ID...", "Rechercher un personnage par nom ou ID...", "Cerca personaggio per nome o ID...", "按角色名或 ID 搜索...", "按角色名或 ID 搜尋...", "Cari karakter berdasarkan nama atau ID..."]),
+        "filter_recruited" => pick(["Recruited", "仲間済み", "Rekrutiert", "Reclutado", "Recruté", "Reclutato", "已招募", "已招募", "Direkrut"]),
+        "filter_spoke_to" => pick(["Spoke To", "会話済み", "Angesprochen", "Hablado", "Parlé", "Parlato", "已对话", "已對話", "Sudah Bicara"]),
+        "filter_not_recruited" => pick(["Not Recruited", "未加入", "Nicht rekrutiert", "No reclutado", "Non recruté", "Non reclutato", "未招募", "未招募", "Belum Direkrut"]),
+        "filter_deceased_leave" => pick(["Deceased / Leave", "戦死・離脱", "Gefallen / Weg", "Caído / Ausente", "Mort / Absent", "Caduto / Assente", "阵亡 / 离队", "陣亡 / 離隊", "Gugur / Pergi"]),
+        "status_not_recruited" => pick(["0 - Not Recruited", "0 - 未加入", "0 - Nicht rekrutiert", "0 - No reclutado", "0 - Non recruté", "0 - Non reclutato", "0 - 未招募", "0 - 未招募", "0 - Belum Direkrut"]),
+        "status_spoke_to" => pick(["1 - Spoke To", "1 - 会話済み", "1 - Angesprochen", "1 - Hablado", "1 - Parlé", "1 - Parlato", "1 - 已对话", "1 - 已對話", "1 - Sudah Bicara"]),
+        "status_auto_join" => pick(["70 - Auto Join", "70 - 自動加入", "70 - Auto-Beitritt", "70 - Unión automática", "70 - Rejoint auto", "70 - Unione auto", "70 - 自动加入", "70 - 自動加入", "70 - Gabung Otomatis"]),
+        "status_recruited" => pick(["71 - Recruited", "71 - 仲間済み", "71 - Rekrutiert", "71 - Reclutado", "71 - Recruté", "71 - Reclutato", "71 - 已招募", "71 - 已招募", "71 - Direkrut"]),
+        "status_event_locked" => pick(["86 - Event Locked", "86 - イベント固定", "86 - Event-gesperrt", "86 - Bloqueado por evento", "86 - Verrouillé (événement)", "86 - Bloccato (evento)", "86 - 剧情锁定", "86 - 劇情鎖定", "86 - Terkunci Event"]),
+        "status_deceased" => pick(["212 - Deceased", "212 - 戦死", "212 - Gefallen", "212 - Caído", "212 - Décédé", "212 - Caduto", "212 - 阵亡", "212 - 陣亡", "212 - Gugur"]),
+        "status_on_leave" => pick(["213 - On Leave", "213 - 離脱中", "213 - Abwesend", "213 - Ausente", "213 - Absent", "213 - Assente", "213 - 暂时离队", "213 - 暫時離隊", "213 - Sedang Pergi"]),
+
+        // Combatants view
+        "battle_roster" => pick(["Battle Roster (1–83)", "戦闘メンバー (1–83)", "Kampfaufstellung (1–83)", "Lista de combate (1–83)", "Combattants (1–83)", "Combattenti (1–83)", "战斗角色列表 (1–83)", "戰鬥角色列表 (1–83)", "Daftar Petarung (1–83)"]),
+        "filter_char_placeholder" => pick(["Filter character...", "キャラクターを絞り込み...", "Charakter filtern...", "Filtrar personaje...", "Filtrer un personnage...", "Filtra personaggio...", "筛选角色...", "篩選角色...", "Filter karakter..."]),
+        "restore_hp_mp" => pick(["Restore HP & Max MP", "HP・MP全回復", "HP & Max. MP heilen", "Restaurar PV y PM", "Restaurer PV et PM", "Ripristina PV e PM", "恢复 HP 与最大 MP", "恢復 HP 與最大 MP", "Pulihkan HP & MP Maks"]),
+        "set_lv99_weapon" => pick(["Set Lv 99 & Max Weapon (16)", "Lv99＆武器Lv16に設定", "Lv 99 & Waffe Max (16)", "Nv 99 y Arma Máx (16)", "Niv 99 & Arme Max (16)", "Lv 99 & Arma Max (16)", "设为 Lv99 与武器满级 (16)", "設為 Lv99 與武器滿級 (16)", "Atur Lv 99 & Senjata Maks (16)"]),
+        "level_hp_weapon" => pick(["Level, HP & Weapon", "レベル・HP・武器", "Level, HP & Waffe", "Nivel, PV y arma", "Niveau, PV et arme", "Livello, PV e arma", "等级、HP 与武器", "等級、HP 與武器", "Level, HP & Senjata"]),
+        "weapon_rune" => pick(["Weapon Rune", "武器の紋章", "Waffenrune", "Runa de arma", "Rune d'arme", "Runa arma", "武器纹章", "武器紋章", "Rune Senjata"]),
+        "base_stats" => pick(["Base Stats (para)", "基本ステータス (para)", "Basiswerte (para)", "Estadísticas base (para)", "Stats de base (para)", "Statistiche base (para)", "基础属性 (para)", "基礎屬性 (para)", "Stat Dasar (para)"]),
+        "rune_mp" => pick(["Rune Magic Points (mp[0..3])", "紋章魔法回数 (mp[0..3])", "Runen-Magiepunkte (mp[0..3])", "Puntos de magia (mp[0..3])", "Points de magie (mp[0..3])", "Punti magia (mp[0..3])", "纹章魔法点数 (mp[0..3])", "紋章魔法點數 (mp[0..3])", "Poin Sihir Rune (mp[0..3])"]),
+        "equipped_runes" => pick(["Equipped Runes (mon_eqp)", "装備中の紋章 (mon_eqp)", "Angelegte Runen (mon_eqp)", "Runas equipadas (mon_eqp)", "Runes équipées (mon_eqp)", "Rune equipaggiate (mon_eqp)", "已装备纹章 (mon_eqp)", "已裝備紋章 (mon_eqp)", "Rune Terpasang (mon_eqp)"]),
+        "equipped_armor" => pick(["Equipped Armor (bogu_eqp)", "装備中の防具 (bogu_eqp)", "Angelegte Rüstung (bogu_eqp)", "Armadura equipada (bogu_eqp)", "Armure équipée (bogu_eqp)", "Armatura equipaggiata (bogu_eqp)", "已装备防具 (bogu_eqp)", "已裝備防具 (bogu_eqp)", "Armor Terpasang (bogu_eqp)"]),
+        "helmet_head" => pick(["Helmet / Head", "頭装備", "Helm / Kopf", "Casco / Cabeza", "Casque / Tête", "Elmo / Testa", "头盔 / 头部", "頭盔 / 頭部", "Helm / Kepala"]),
+        "armor_body" => pick(["Armor / Body", "体装備", "Rüstung / Körper", "Armadura / Cuerpo", "Armure / Corps", "Armatura / Corpo", "护甲 / 身体", "護甲 / 身體", "Armor / Tubuh"]),
+        "shield_slot" => pick(["Shield", "盾", "Schild", "Escudo", "Bouclier", "Scudo", "盾牌", "盾牌", "Perisai"]),
+        "accessories_battle_items" => pick(["Accessories & Battle Items (item_eqp[0..2])", "アクセサリー・戦闘道具 (item_eqp[0..2])", "Accessoires & Kampfgegenstände (item_eqp[0..2])", "Accesorios y objetos de combate (item_eqp[0..2])", "Accessoires et objets de combat (item_eqp[0..2])", "Accessori e oggetti battaglia (item_eqp[0..2])", "饰品与战斗道具 (item_eqp[0..2])", "飾品與戰鬥道具 (item_eqp[0..2])", "Aksesori & Item Pertarungan (item_eqp[0..2])"]),
+
+        // Castle view
+        "castle_facilities_header" => pick(["Castle Facilities & Upgrades", "本拠地施設・アップグレード", "Burganlagen & Upgrades", "Instalaciones del castillo", "Installations du château", "Strutture del castello", "本据地设施与升级", "本據地設施與升級", "Fasilitas & Peningkatan Kastil"]),
+        "tessai_hammers" => pick(["Tessai's Blacksmith Hammers (event_flag[143] Bits 3–6)", "テッサイのハンマー (event_flag[143] Bits 3–6)", "Tessais Schmiedehämmer (event_flag[143] Bits 3–6)", "Martillos de Tessai (event_flag[143] Bits 3–6)", "Marteaux de Tessai (event_flag[143] Bits 3–6)", "Martelli di Tessai (event_flag[143] Bits 3–6)", "铁斋的锻造锤 (event_flag[143] Bits 3–6)", "鐵齋的鍛造鎚 (event_flag[143] Bits 3–6)", "Palu Pandai Besi Tessai (event_flag[143] Bits 3–6)"]),
+        "yuzu_pasture" => pick(["Livestock Delivered to Castle Pasture (Yuzu)", "ユズの牧場・家畜", "Vieh auf der Burgweide (Yuzu)", "Ganado entregado a Yuzu", "Bétail livré à Yuzu", "Bestiame consegnato a Yuzu", "柚子的本据地牧场", "柚子的本據地牧場", "Ternak Padang Rumput Kastil (Yuzu)"]),
+        "tony_farm" => pick(["Tony's Vegetable Farm (food_num[0..3])", "トニーの畑 (food_num[0..3])", "Tonys Gemüsefarm (food_num[0..3])", "Granja de Tony (food_num[0..3])", "Ferme de Tony (food_num[0..3])", "Fattoria di Tony (food_num[0..3])", "托尼的菜园 (food_num[0..3])", "托尼的菜園 (food_num[0..3])", "Kebun Sayur Tony (food_num[0..3])"]),
+        "tenkou_windows" => pick(["Tenkou's Window Sets & Frame Customization", "テンコウのウィンドウセット", "Tenkous Fenstersets", "Conjuntos de ventana de Tenkou", "Fenêtres de Tenkou", "Set finestre di Tenkou", "天光窗口样式与边框设置", "天光視窗樣式與邊框設定", "Set Jendela Tenkou"]),
+        "connell_sounds" => pick(["Connell's Sound Sets & Audio Customization", "コーネルのサウンドセット", "Connells Soundsets", "Conjuntos de sonido de Connell", "Ensembles sonores de Connell", "Set sonori di Connell", "康奈尔音效套装设置", "康奈爾音效套裝設定", "Set Suara Connell"]),
+        "yamkoo_fishing" => pick(["Yam Koo's Fishing Record Board (tsuri_data)", "ヤム・クーの釣り記録 (tsuri_data)", "Yam Koos Angelrekorde (tsuri_data)", "Récords de pesca de Yam Koo (tsuri_data)", "Records de pêche de Yam Koo (tsuri_data)", "Record di pesca di Yam Koo (tsuri_data)", "亚姆库的钓鱼记录 (tsuri_data)", "亞姆庫的釣魚記錄 (tsuri_data)", "Papan Rekor Memancing Yam Koo (tsuri_data)"]),
+        "suggestion_box" => pick(["Castle Suggestion Box (Meyasubako / meyasu_data)", "本拠地の目安箱 (meyasu_data)", "Kummerkasten der Burg (meyasu_data)", "Buzón de sugerencias (meyasu_data)", "Boîte à suggestions (meyasu_data)", "Cassetta suggerimenti (meyasu_data)", "本据地意见箱 (meyasu_data)", "本據地意見箱 (meyasu_data)", "Kotak Saran Kastil (meyasu_data)"]),
+
+        // Cooking view
+        "cooking_header" => pick(["Cooking & Hai Yo's Restaurant", "料理・ハイ・ヨーのレストラン", "Kochen & Hai Yos Restaurant", "Cocina y restaurante de Hai Yo", "Cuisine et restaurant de Hai Yo", "Cucina e ristorante di Hai Yo", "料理与海约餐厅", "料理與海約餐廳", "Memasak & Restoran Hai Yo"]),
+        "cookoff_won" => pick(["Cook-Off Battles Won", "料理対決の勝利数", "Gewonnene Kochduelle", "Duelos de cocina ganados", "Duels culinaires gagnés", "Sfide culinarie vinte", "料理对战胜场", "料理對戰勝場", "Pertandingan Memasak Dimenangkan"]),
+        "ingredient_stock" => pick(["Hai Yo's Ingredient Stock (Max 3)", "ハイ・ヨーの食材在庫 (最大3)", "Hai Yos Zutatenvorrat (Max 3)", "Ingredientes de Hai Yo (Máx 3)", "Stock d'ingrédients de Hai Yo (Max 3)", "Scorta ingredienti di Hai Yo (Max 3)", "海约食材库存 (最大 3)", "海約食材庫存 (最大 3)", "Stok Bahan Hai Yo (Maks 3)"]),
+        "restaurant_menu" => pick(["Castle Restaurant Menu (food_menu[0..6])", "本拠地レストランメニュー (food_menu[0..6])", "Restaurant-Speisekarte (food_menu[0..6])", "Menú del restaurante (food_menu[0..6])", "Menu du restaurant (food_menu[0..6])", "Menu del ristorante (food_menu[0..6])", "本据地餐厅菜单 (food_menu[0..6])", "本據地餐廳菜單 (food_menu[0..6])", "Menu Restoran Kastil (food_menu[0..6])"]),
+        "kitchen_seasonings" => pick(["Hai Yo's Kitchen Seasonings (taste_flag)", "ハイ・ヨーの調味料 (taste_flag)", "Hai Yos Gewürze (taste_flag)", "Condimentos de Hai Yo (taste_flag)", "Assaisonnements de Hai Yo (taste_flag)", "Condimenti di Hai Yo (taste_flag)", "海约厨房调味料 (taste_flag)", "海約廚房調味料 (taste_flag)", "Bumbu Dapur Hai Yo (taste_flag)"]),
+
+        // Investigations view
+        "investigations_header" => pick(["Richmond's Detective Investigations", "リッチモンドの探偵調査", "Richmonds Detektiv-Ermittlungen", "Investigaciones de Richmond", "Enquêtes de Richmond", "Indagini di Richmond", "里士满侦探调查", "里士滿偵探調查", "Investigasi Detektif Richmond"]),
+        "active_investigation" => pick(["Active Richmond Investigation (tantei_cano & tantei_ca_lv)", "進行中の調査 (tantei_cano & tantei_ca_lv)", "Aktive Ermittlung (tantei_cano & tantei_ca_lv)", "Investigación activa (tantei_cano & tantei_ca_lv)", "Enquête active (tantei_cano & tantei_ca_lv)", "Indagine attiva (tantei_cano & tantei_ca_lv)", "当前进行的调查 (tantei_cano & tantei_ca_lv)", "目前進行的調查 (tantei_cano & tantei_ca_lv)", "Investigasi Aktif (tantei_cano & tantei_ca_lv)"]),
+        "unlock_all_clues" => pick(["Unlock All Clues", "全情報を解放", "Alle Hinweise freischalten", "Desbloquear todas las pistas", "Débloquer tous les indices", "Sblocca tutti gli indizi", "解锁全部情报", "解鎖全部情報", "Buka Semua Petunjuk"]),
+
+        // Experimental & Data Values
+        "experimental_header" => pick(["Experimental: World Chests, Story Flags & Castle Flags", "実験的: 宝箱・ストーリーフラグ・本拠地フラグ", "Experimentell: Truhen, Story- & Burg-Flags", "Experimental: Cofres, historia y banderas", "Expérimental : Coffres et drapeaux", "Sperimentale: Forzieri e flag", "实验功能: 宝箱、剧情与本据地标志", "實驗功能: 寶箱、劇情與本據地旗標", "Eksperimental: Peti, Bendera Cerita & Kastil"]),
+        "visited_towns_header" => pick(["Visited Towns & Viki Teleport Flags (town_flag[0..70])", "訪問済み町・ビッキー転送フラグ (town_flag[0..70])", "Besuchte Städte & Viki-Teleport (town_flag[0..70])", "Pueblos visitados y teletransporte de Viki (town_flag[0..70])", "Villes visitées et téléportation de Viki (town_flag[0..70])", "Città visitate e teletrasporto di Viki (town_flag[0..70])", "已访问城镇与薇琪传送标志 (town_flag[0..70])", "已造訪城鎮與薇琪傳送旗標 (town_flag[0..70])", "Kota Dikunjungi & Teleport Viki (town_flag[0..70])"]),
+        "data_values_header" => pick(["Reference Data Values", "リファレンスデータ一覧", "Referenz-Datenwerte", "Valores de datos de referencia", "Valeurs de référence", "Valori dati di riferimento", "参考数据表", "參考資料表", "Nilai Data Referensi"]),
+        "search_ref_data" => pick(["Search reference data by ID, name, or attribute...", "ID・名前・属性で検索...", "Nach ID, Name oder Attribut suchen...", "Buscar por ID, nombre o atributo...", "Rechercher par ID, nom ou attribut...", "Cerca per ID, nome o attributo...", "按 ID、名称或属性搜索...", "按 ID、名稱或屬性搜尋...", "Cari data referensi berdasarkan ID, nama, atau atribut..."]),
 
         _ => "",
     }

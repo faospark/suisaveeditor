@@ -43,7 +43,7 @@ pub fn view<'a>(
     }
     header_row = header_row.push(
         column![
-            text("Cooking & Hai Yo's Restaurant")
+            text(crate::i18n::tr("cooking_header"))
                 .size(22)
                 .color(theme::TEXT_PRIMARY),
             text("Cook-Off progress, Hai Yo's 12 kitchen ingredients, seasonings, restaurant menu, and 40 named recipes.")
@@ -154,7 +154,7 @@ fn view_cook_off<'a>(doc: &'a SaveDocument) -> Element<'a, Message> {
     container(
         column![
             row![
-                text("Cook-Off Battles Won").size(15).color(theme::ACCENT_GOLD),
+                text(crate::i18n::tr("cookoff_won")).size(15).color(theme::ACCENT_GOLD),
                 container(text(progress_text).size(11).color(progress_color))
                     .padding([3, 9])
                     .style(theme::badge_style(progress_color)),
@@ -214,7 +214,7 @@ fn view_ingredients<'a>(doc: &'a SaveDocument) -> Element<'a, Message> {
     container(
         column![
             row![
-                text("Hai Yo's Ingredient Stock (Max 3)")
+                text(crate::i18n::tr("ingredient_stock"))
                     .size(15)
                     .color(theme::ACCENT_GOLD),
                 Space::with_width(Length::Fill),
@@ -239,7 +239,7 @@ fn view_restaurant_menu<'a>(
     food_options: &'a [NamedOption],
 ) -> Element<'a, Message> {
     let mut col = column![
-        text("Castle Restaurant Menu (food_menu[0..6])")
+        text(crate::i18n::tr("restaurant_menu"))
             .size(15)
             .color(theme::ACCENT_GOLD),
         text("Dishes served in Hai Yo's restaurant (0 = empty slot).")
@@ -337,7 +337,7 @@ fn view_seasonings<'a>(doc: &'a SaveDocument) -> Element<'a, Message> {
     container(
         column![
             row![
-                text("Hai Yo's Kitchen Seasonings (taste_flag)")
+                text(crate::i18n::tr("kitchen_seasonings"))
                     .size(15)
                     .color(theme::ACCENT_GOLD),
                 Space::with_width(Length::Fill),

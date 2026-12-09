@@ -5,6 +5,7 @@ use iced::widget::{
 use iced::{Alignment, Element, Length};
 
 use crate::gamedata::{character_name, PortraitCache, RecruitStatus};
+use crate::i18n;
 use crate::save_file::{recruit_story_reset, SaveDocument};
 use crate::theme;
 use crate::Message;
@@ -30,11 +31,11 @@ impl RecruitFilter {
 
     pub fn label(self) -> &'static str {
         match self {
-            RecruitFilter::All => "All",
-            RecruitFilter::Recruited => "Recruited",
-            RecruitFilter::SpokeTo => "Spoke To",
-            RecruitFilter::NotRecruited => "Not Recruited",
-            RecruitFilter::Other => "Deceased / Leave",
+            RecruitFilter::All => i18n::tr("all"),
+            RecruitFilter::Recruited => i18n::tr("filter_recruited"),
+            RecruitFilter::SpokeTo => i18n::tr("filter_spoke_to"),
+            RecruitFilter::NotRecruited => i18n::tr("filter_not_recruited"),
+            RecruitFilter::Other => i18n::tr("filter_deceased_leave"),
         }
     }
 }
@@ -108,7 +109,7 @@ pub fn view<'a>(
 
     let mods_card = container(
         row![
-            text("Recruitment Mods:")
+            text(i18n::tr("recruitment_mods"))
                 .size(12)
                 .color(theme::ACCENT_GOLD),
             checkbox("Better Leona Option (Valeria + Kasumi)", better_leona)
@@ -142,7 +143,7 @@ pub fn view<'a>(
 
     let toolbar = container(
         row![
-            text_input("Search character by name or ID...", search)
+            text_input(i18n::tr("search_char_placeholder"), search)
                 .on_input(Message::SetRecruitSearch)
                 .padding(8)
                 .size(13)
@@ -151,7 +152,7 @@ pub fn view<'a>(
             filter_row,
             Space::with_width(Length::Fill),
             container(
-                text(format!("Recruited: {} / 124", recruited_total))
+                text(format!("{}: {} / 124", i18n::tr("filter_recruited"), recruited_total))
                     .size(13)
                     .color(theme::ACCENT_GOLD),
             )
@@ -181,7 +182,7 @@ pub fn view<'a>(
         column![
             row![
                 theme::icon(theme::icons::WARNING, 16.0).color(theme::ACCENT_ORANGE),
-                text("Warning").size(13).color(theme::ACCENT_ORANGE),
+                text(i18n::tr("warning")).size(13).color(theme::ACCENT_ORANGE),
             ]
             .spacing(6)
             .align_y(Alignment::Center),
@@ -200,7 +201,7 @@ pub fn view<'a>(
 
     let content = column![
         column![
-            text("Recruits (108 Stars & Extras)")
+            text(i18n::tr("recruits_header"))
                 .size(22)
                 .color(theme::TEXT_PRIMARY),
             text(format!(

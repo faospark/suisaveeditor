@@ -183,7 +183,7 @@ pub fn view<'a>(category: DataValuesCategory, search: &'a str) -> Element<'a, Me
         column![
             cat_grid,
             row![
-                text_input("Search reference data by ID, name, or attribute...", search)
+                text_input(crate::i18n::tr("search_ref_data"), search)
                     .on_input(Message::SetDataValuesSearch)
                     .padding(7)
                     .size(12)
@@ -243,7 +243,7 @@ pub fn view<'a>(category: DataValuesCategory, search: &'a str) -> Element<'a, Me
 
     let content = column![
         column![
-            text("Reference Data Values").size(22).color(theme::TEXT_PRIMARY),
+            text(crate::i18n::tr("data_values_header")).size(22).color(theme::TEXT_PRIMARY),
             text("Item IDs, character names, equipment attributes, and use_cnt classifications (always available without loading a save).")
                 .size(13)
                 .color(theme::TEXT_MUTED),

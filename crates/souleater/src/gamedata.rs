@@ -49,11 +49,11 @@ impl RecruitStatus {
 impl std::fmt::Display for RecruitStatus {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            RecruitStatus::NotRecruited => write!(f, "0 - Not Recruited"),
-            RecruitStatus::Away => write!(f, "8 - Temporarily Away"),
-            RecruitStatus::Recruited => write!(f, "9 - Recruited & Alive"),
-            RecruitStatus::Dead => write!(f, "10 - Killed in War Battle"),
-            RecruitStatus::Custom(v) => write!(f, "{} - Custom", v),
+            RecruitStatus::NotRecruited => write!(f, "{}", crate::i18n::tr("status_not_recruited")),
+            RecruitStatus::Away => write!(f, "{}", crate::i18n::tr("status_away")),
+            RecruitStatus::Recruited => write!(f, "{}", crate::i18n::tr("status_recruited")),
+            RecruitStatus::Dead => write!(f, "{}", crate::i18n::tr("status_dead")),
+            RecruitStatus::Custom(v) => write!(f, "{v}"),
         }
     }
 }

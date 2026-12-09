@@ -1,6 +1,7 @@
 use iced::widget::{button, column, container, horizontal_rule, mouse_area, row, text, Space};
 use iced::{Alignment, Element, Length};
 
+use crate::i18n;
 use crate::Message;
 use suisave_core::theme;
 
@@ -34,7 +35,7 @@ pub fn view<'a>(modal: &'a NotificationModalState) -> Element<'a, Message> {
             .color(theme::TEXT_PRIMARY),
         Space::with_width(Length::Fill),
         button(
-            text("Close")
+            text(i18n::tr("close"))
                 .size(13)
                 .color(theme::TEXT_PRIMARY),
         )
@@ -55,7 +56,7 @@ pub fn view<'a>(modal: &'a NotificationModalState) -> Element<'a, Message> {
             row![
                 Space::with_width(Length::Fill),
                 button(
-                    text("OK")
+                    text(i18n::tr("ok"))
                         .font(theme::FONT_BOLD)
                         .size(13)
                         .color(theme::current_accent().button_text_color()),

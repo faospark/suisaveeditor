@@ -136,11 +136,14 @@ pub const CHARACTER_NAMES: [&str; 110] = [
 
 pub fn character_name(id: i64) -> &'static str {
     if (0..110).contains(&id) {
+        if let Some(loc) = crate::i18n::localized_char(id) {
+            return loc;
+        }
         CHARACTER_NAMES[id as usize]
     } else if id < 0 {
-        "(Empty)"
+        crate::i18n::tr("empty")
     } else {
-        "Unknown"
+        crate::i18n::tr("unknown")
     }
 }
 
@@ -182,11 +185,26 @@ pub const RUNE_OPTIONS: &[NamedOption] = &[
 ];
 
 pub fn rune_name(id: i64) -> &'static str {
+    if id == 0 {
+        return crate::i18n::tr("none");
+    }
+    if let Some(loc) = crate::i18n::localized_rune(id) {
+        return loc;
+    }
     RUNE_OPTIONS
         .iter()
         .find(|o| o.id == id)
         .map(|o| o.label)
-        .unwrap_or("Unknown Rune")
+        .unwrap_or(crate::i18n::tr("unknown"))
+}
+
+pub fn rune_options() -> Vec<NamedOption> {
+    let mut v = Vec::with_capacity(34);
+    v.push(opt(0, crate::i18n::tr("none")));
+    for id in 1..=33 {
+        v.push(opt(id, rune_name(id)));
+    }
+    v
 }
 
 pub const WEAPON_ELEMENTS: &[NamedOption] = &[
@@ -213,34 +231,23 @@ pub const SOUBI_SLOTS: &[NamedOption] = &[
     opt(255, "255: Unappraised (???)"),
 ];
 
-pub const BATH_URN_OPTIONS: &[NamedOption] = &[
-    opt(255, "255: Empty"),
-    opt(114, "114: Defective Urn"),
-    opt(115, "115: Octopus Pot"),
-    opt(116, "116: Flower Vase"),
-    opt(117, "117: Wide Urn"),
-    opt(118, "118: Persian Lamp"),
-    opt(119, "119: Blue Dragon Urn"),
-    opt(120, "120: Celadon Urn"),
-    opt(121, "121: Black Urn"),
-    opt(122, "122: Fine China"),
-    opt(123, "123: Hex Doll"),
-    opt(124, "124: Japanese Dish"),
-    opt(125, "125: Chinese Dish"),
-    opt(126, "126: Peeing Boy"),
-    opt(127, "127: Bonsai Tree"),
-    opt(128, "128: Knight Statue"),
-    opt(129, "129: Goddess Statue"),
-];
+pub fn bath_urn_options() -> Vec<NamedOption> {
+    let mut v = Vec::with_capacity(17);
+    v.push(opt(255, crate::i18n::tr("empty")));
+    for id in 114..=129 {
+        v.push(opt(id, item_name(id)));
+    }
+    v
+}
 
-pub const BATH_PAINTING_OPTIONS: &[NamedOption] = &[
-    opt(255, "255: Empty"),
-    opt(130, "130: Graffiti"),
-    opt(131, "131: Flower Painting"),
-    opt(132, "132: Lovers' Garden"),
-    opt(133, "133: Landscape Scroll"),
-    opt(134, "134: Beauties of Nature"),
-];
+pub fn bath_painting_options() -> Vec<NamedOption> {
+    let mut v = Vec::with_capacity(6);
+    v.push(opt(255, crate::i18n::tr("empty")));
+    for id in 130..=134 {
+        v.push(opt(id, item_name(id)));
+    }
+    v
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ItemCategory {
@@ -274,17 +281,17 @@ impl ItemCategory {
 
     pub fn label(self) -> &'static str {
         match self {
-            ItemCategory::All => "All",
-            ItemCategory::Headgear => "Headgear",
-            ItemCategory::Armor => "Armor",
-            ItemCategory::Consumable => "Consumables",
-            ItemCategory::Accessory => "Accessories",
-            ItemCategory::Shield => "Shields",
-            ItemCategory::RunePiece => "Rune Pieces",
-            ItemCategory::KeyItem => "Key & Quest",
-            ItemCategory::Collection => "Books/Paint/Sets",
-            ItemCategory::Antique => "Antiques",
-            ItemCategory::RuneOrb => "Rune Orbs",
+            ItemCategory::All => crate::i18n::tr("all"),
+            ItemCategory::Headgear => crate::i18n::tr("cat_headgear"),
+            ItemCategory::Armor => crate::i18n::tr("cat_armor"),
+            ItemCategory::Consumable => crate::i18n::tr("cat_consumable"),
+            ItemCategory::Accessory => crate::i18n::tr("cat_accessory"),
+            ItemCategory::Shield => crate::i18n::tr("cat_shield"),
+            ItemCategory::RunePiece => crate::i18n::tr("cat_rune_piece"),
+            ItemCategory::KeyItem => crate::i18n::tr("cat_key_item"),
+            ItemCategory::Collection => crate::i18n::tr("cat_collection"),
+            ItemCategory::Antique => crate::i18n::tr("cat_antique"),
+            ItemCategory::RuneOrb => crate::i18n::tr("cat_rune_orb"),
         }
     }
 
@@ -365,8 +372,16 @@ pub fn item_category(id: i64) -> ItemCategory {
 }
 
 pub fn item_name(id: i64) -> &'static str {
+    if id == 0 {
+        return crate::i18n::tr("empty");
+    }
+    if (1..=179).contains(&id) {
+        if let Some(loc) = crate::i18n::localized_item(id) {
+            return loc;
+        }
+    }
     match id {
-        0 => "(Empty)",
+        0 => crate::i18n::tr("empty"),
         1 => "Bandana",
         2 => "Headband",
         3 => "Pointy Hat",
@@ -552,7 +567,7 @@ pub fn item_name(id: i64) -> &'static str {
 
 pub fn all_item_options() -> Vec<NamedOption> {
     let mut v = Vec::with_capacity(180);
-    v.push(opt(0, "(Empty)"));
+    v.push(opt(0, crate::i18n::tr("empty")));
     for id in 1..=179 {
         v.push(opt(id, item_name(id)));
     }
@@ -561,7 +576,7 @@ pub fn all_item_options() -> Vec<NamedOption> {
 
 pub fn party_character_options() -> Vec<NamedOption> {
     let mut v = Vec::with_capacity(111);
-    v.push(opt(-1, "(Empty)"));
+    v.push(opt(-1, crate::i18n::tr("empty")));
     for id in 0..110 {
         v.push(opt(id, character_name(id)));
     }

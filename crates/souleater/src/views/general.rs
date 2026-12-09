@@ -5,6 +5,7 @@ use iced::{Alignment, Element, Length};
 
 use crate::data::{character_name, find_option, party_character_options, NamedOption};
 use crate::gamedata::PortraitCache;
+use crate::i18n;
 use crate::save_file::SaveDocument;
 use crate::Message;
 use suisave_core::theme;
@@ -20,13 +21,13 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
 
     let hero_card = container(
         column![
-            text("Hero, Castle & Economy")
+            text(i18n::tr("identity_names"))
                 .font(theme::FONT_BOLD)
                 .size(16)
                 .color(theme::TEXT_PRIMARY),
             row![
                 column![
-                    text("Hero Name (Tir)").size(12).color(theme::TEXT_MUTED),
+                    text(i18n::tr("hero_name")).size(12).color(theme::TEXT_MUTED),
                     text_input("Tir", &hero_name)
                         .on_input(Message::SetHeroName)
                         .padding([7, 10])
@@ -36,7 +37,7 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
                 .spacing(4)
                 .width(Length::FillPortion(1)),
                 column![
-                    text("Castle Name").size(12).color(theme::TEXT_MUTED),
+                    text(i18n::tr("castle_name")).size(12).color(theme::TEXT_MUTED),
                     text_input("Toran", &castle_name)
                         .on_input(Message::SetCastleName)
                         .padding([7, 10])
@@ -46,7 +47,7 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
                 .spacing(4)
                 .width(Length::FillPortion(1)),
                 column![
-                    text("Potch").size(12).color(theme::TEXT_MUTED),
+                    text(i18n::tr("potch_gold")).size(12).color(theme::TEXT_MUTED),
                     row![
                         text_input("0", &potch)
                             .on_input(Message::SetPotch)
@@ -66,7 +67,7 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
             .spacing(12),
             row![
                 column![
-                    text("Play Time (Hours)").size(12).color(theme::TEXT_MUTED),
+                    text(i18n::tr("play_time_hours")).size(12).color(theme::TEXT_MUTED),
                     text_input("0", &hours.to_string())
                         .on_input(move |v| Message::SetPlayTimePart(0, v))
                         .padding([7, 10])
@@ -76,7 +77,7 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
                 .spacing(4)
                 .width(Length::FillPortion(1)),
                 column![
-                    text("Minutes (0-59)").size(12).color(theme::TEXT_MUTED),
+                    text(i18n::tr("minutes_label")).size(12).color(theme::TEXT_MUTED),
                     text_input("0", &mins.to_string())
                         .on_input(move |v| Message::SetPlayTimePart(1, v))
                         .padding([7, 10])
@@ -86,7 +87,7 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
                 .spacing(4)
                 .width(Length::FillPortion(1)),
                 column![
-                    text("Seconds (0-59)").size(12).color(theme::TEXT_MUTED),
+                    text(i18n::tr("seconds_label")).size(12).color(theme::TEXT_MUTED),
                     text_input("0", &secs.to_string())
                         .on_input(move |v| Message::SetPlayTimePart(2, v))
                         .padding([7, 10])
@@ -106,7 +107,7 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
 
     let mut party_grid = column![
         row![
-            text("Active 6-Member Party (auto-syncs player_kazu)")
+            text(i18n::tr("active_party_header"))
                 .font(theme::FONT_BOLD)
                 .size(16)
                 .color(theme::TEXT_PRIMARY),
@@ -208,13 +209,13 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
 
     let location_card = container(
         column![
-            text("Location & Metadata")
+            text(i18n::tr("location_metadata"))
                 .font(theme::FONT_BOLD)
                 .size(16)
                 .color(theme::TEXT_PRIMARY),
             row![
                 column![
-                    text("Village (vil_no)").size(12).color(theme::TEXT_MUTED),
+                    text(i18n::tr("village_label")).size(12).color(theme::TEXT_MUTED),
                     text_input("0", &vil_no)
                         .on_input(|v| Message::SetPartyI64("vil_no", v))
                         .padding([7, 10])
@@ -224,7 +225,7 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
                 .spacing(4)
                 .width(Length::FillPortion(1)),
                 column![
-                    text("Map (map_no)").size(12).color(theme::TEXT_MUTED),
+                    text(i18n::tr("map_label")).size(12).color(theme::TEXT_MUTED),
                     text_input("0", &map_no)
                         .on_input(|v| Message::SetPartyI64("map_no", v))
                         .padding([7, 10])
@@ -234,7 +235,7 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
                 .spacing(4)
                 .width(Length::FillPortion(1)),
                 column![
-                    text("Area (area_no)").size(12).color(theme::TEXT_MUTED),
+                    text(i18n::tr("area_label")).size(12).color(theme::TEXT_MUTED),
                     text_input("0", &area_no)
                         .on_input(|v| Message::SetPartyI64("area_no", v))
                         .padding([7, 10])
@@ -277,7 +278,7 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
 
     scrollable(
         column![
-            text("General & Active Party")
+            text(i18n::tr("general_header"))
                 .font(theme::FONT_BOLD)
                 .size(20)
                 .color(theme::TEXT_PRIMARY),
@@ -285,7 +286,8 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
             party_card,
             location_card,
         ]
-        .spacing(14),
+        .spacing(14)
+        .padding(24),
     )
     .height(Length::Fill)
     .style(theme::scrollable_style)

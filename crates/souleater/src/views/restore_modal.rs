@@ -7,6 +7,7 @@ use iced::widget::{
 use iced::{Alignment, Element, Length};
 
 use crate::env_detect::{compute_backup_diff, DiffEntry};
+use crate::i18n;
 use crate::Message;
 use suisave_core::theme;
 
@@ -58,7 +59,7 @@ pub fn view<'a>(modal: &'a RestoreModalState) -> Element<'a, Message> {
             .size(17)
             .color(theme::TEXT_PRIMARY),
         Space::with_width(Length::Fill),
-        button(text("Cancel").size(13).color(theme::TEXT_PRIMARY))
+        button(text(i18n::tr("cancel")).size(13).color(theme::TEXT_PRIMARY))
             .padding([6, 12])
             .style(theme::secondary_button_style)
             .on_press(Message::CloseRestoreModal),
@@ -66,7 +67,7 @@ pub fn view<'a>(modal: &'a RestoreModalState) -> Element<'a, Message> {
     .spacing(10)
     .align_y(Alignment::Center);
 
-    let search_bar = text_input("Filter changed JSON paths...", &modal.search)
+    let search_bar = text_input(i18n::tr("filter_json_paths"), &modal.search)
         .on_input(Message::RestoreModalSearchChanged)
         .padding([7, 10])
         .size(13)
@@ -117,7 +118,7 @@ pub fn view<'a>(modal: &'a RestoreModalState) -> Element<'a, Message> {
             .color(theme::TEXT_MUTED),
         Space::with_width(Length::Fill),
         button(
-            text("Restore .bak")
+            text(i18n::tr("restore_bak"))
                 .font(theme::FONT_BOLD)
                 .size(13)
                 .color(theme::current_accent().button_text_color()),

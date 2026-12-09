@@ -16,6 +16,9 @@ All notable changes to the Suikoden I & II HD Remaster Save Editors.
 - **Key Items, Rock's Warehouse, Castle HQ & Event Flags**:
   - Added **Key Items & Rock's Warehouse** tab with 8 Party Key Item slots, verified Suikoden I item IDs (`27..79`), `Change...` item swapping, **+ Add Item**, **Show Empty** filter, and a 20-page / 120-slot capacity counter.
   - Added **Castle HQ** tab with character portraits for **Sansuke** (grouped Bathhouse & Castle Level + `furo` decor), **Window** (4 collectible Window Sets), **Melodye** (4 collectible Sound Sets), **Hugo** (8 Old Books), and **Ivanov** (Mural & Paints), plus a raw `tmpEventFlagS` byte/bit inspector.
+- **Multi-Language Support (9 Languages)**:
+  - Added a persisted **Language** selector in **Settings** (`English`, `日本語`, `Deutsch`, `Español`, `Français`, `Italiano`, `简体中文`, `繁體中文`, and `Bahasa Indonesia`) matching BrightShield's 3×3 grid.
+  - Embedded official *Suikoden I HD Remaster* localization tables (`text_gsd1_<lang>`) for all 110 characters, 179 items/equipment/antiques, and 33 runes, alongside localized sidebar, top bar, saves browser, inventory, item modal, and settings labels.
 
 ## [2.1.1] - Dec 3, 2026 (Native Desktop)
 

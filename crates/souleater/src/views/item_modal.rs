@@ -5,6 +5,7 @@ use iced::widget::{
 use iced::{Alignment, Element, Length};
 
 use crate::data::{item_category, items_in_category, ItemCategory};
+use crate::i18n;
 use crate::Message;
 use suisave_core::theme;
 
@@ -28,7 +29,7 @@ pub fn view<'a>(modal: &'a ItemModalState) -> Element<'a, Message> {
     let q = modal.search.trim().to_lowercase();
 
     let mut cat_tabs_row1 = row![
-        button(theme::active_text("All", 12.0, modal.category.is_none()))
+        button(theme::active_text(i18n::tr("all"), 12.0, modal.category.is_none()))
             .padding([6, 10])
             .style(theme::nav_button_style(modal.category.is_none()))
             .on_press(Message::SetModalCategory(None)),
@@ -109,7 +110,7 @@ pub fn view<'a>(modal: &'a ItemModalState) -> Element<'a, Message> {
     if matches.is_empty() {
         list = list.push(
             container(
-                text("No matching items found.")
+                text(i18n::tr("no_items_match"))
                     .size(13)
                     .color(theme::TEXT_MUTED),
             )
@@ -132,14 +133,14 @@ pub fn view<'a>(modal: &'a ItemModalState) -> Element<'a, Message> {
                 ]
                 .spacing(2),
                 Space::with_width(Length::Fill),
-                button(text("Close").size(12).color(theme::TEXT_PRIMARY))
+                button(text(i18n::tr("close")).size(12).color(theme::TEXT_PRIMARY))
                     .padding([6, 12])
                     .style(theme::secondary_button_style)
                     .on_press(Message::CloseItemModal),
             ]
             .align_y(Alignment::Center),
             horizontal_rule(1),
-            text_input("Search item name or ID...", &modal.search)
+            text_input(i18n::tr("search_items_placeholder"), &modal.search)
                 .on_input(Message::SetModalSearch)
                 .padding(9)
                 .size(13)
@@ -150,12 +151,12 @@ pub fn view<'a>(modal: &'a ItemModalState) -> Element<'a, Message> {
                 .style(theme::scrollable_style),
             horizontal_rule(1),
             row![
-                button(text("Clear Slot (Empty)").size(12).color(theme::TEXT_PRIMARY))
+                button(text(i18n::tr("clear_slot_empty")).size(12).color(theme::TEXT_PRIMARY))
                     .padding([7, 14])
                     .style(theme::secondary_button_style)
                     .on_press(Message::ApplyModalItem(target, 0, 0)),
                 Space::with_width(Length::Fill),
-                button(text("Cancel").size(12).color(theme::TEXT_PRIMARY))
+                button(text(i18n::tr("cancel")).size(12).color(theme::TEXT_PRIMARY))
                     .padding([7, 14])
                     .style(theme::secondary_button_style)
                     .on_press(Message::CloseItemModal),

@@ -5,9 +5,10 @@ use iced::{Alignment, Element, Length};
 
 use crate::data::{
     character_name, find_option, item_category, item_name, ItemCategory, NamedOption,
-    RUNE_OPTIONS, SOUBI_SLOTS, WEAPON_ELEMENTS,
+    rune_options, SOUBI_SLOTS, WEAPON_ELEMENTS,
 };
 use crate::gamedata::{PortraitCache, STAT_LABELS};
+use crate::i18n;
 use crate::save_file::SaveDocument;
 use crate::views::item_modal::ModalTarget;
 use crate::Message;
@@ -91,12 +92,12 @@ pub fn view<'a>(
 
     let left_pane = container(
         column![
-            text_input("Search combatant...", search)
+            text_input(i18n::tr("search_combatant_placeholder"), search)
                 .on_input(Message::CombatantSearchChanged)
                 .padding([7, 10])
                 .size(13)
                 .style(theme::input_style),
-            scrollable(list_col)
+            scrollable(list_col.padding(iced::Padding { top: 0.0, right: 12.0, bottom: 0.0, left: 0.0 }))
                 .height(Length::Fill)
                 .style(theme::scrollable_style),
         ]
@@ -148,15 +149,15 @@ pub fn view<'a>(
                 ]
                 .spacing(4),
                 Space::with_width(Length::Fill),
-                button(text("Heal HP").size(12).color(theme::TEXT_PRIMARY))
+                button(text(i18n::tr("heal_hp")).size(12).color(theme::TEXT_PRIMARY))
                     .padding([6, 10])
                     .style(theme::secondary_button_style)
                     .on_press(Message::HealCombatant(idx)),
-                button(text("Lv 99").size(12).color(theme::TEXT_PRIMARY))
+                button(text(i18n::tr("lv_99")).size(12).color(theme::TEXT_PRIMARY))
                     .padding([6, 10])
                     .style(theme::secondary_button_style)
                     .on_press(Message::SetCombatantI64(idx, "level", "99".to_string())),
-                button(text("Max Stats").size(12).color(theme::TEXT_PRIMARY))
+                button(text(i18n::tr("max_stats")).size(12).color(theme::TEXT_PRIMARY))
                     .padding([6, 10])
                     .style(theme::secondary_button_style)
                     .on_press(Message::MaxCombatantStats(idx)),
@@ -170,21 +171,21 @@ pub fn view<'a>(
 
         let vitals_card = container(
             column![
-                text("Vitals & Level")
+                text(i18n::tr("vitals_level"))
                     .font(theme::FONT_BOLD)
                     .size(15)
                     .color(theme::ACCENT_GOLD),
                 row![
-                    labeled_input("Level", &level.to_string(), move |v| {
+                    labeled_input(i18n::tr("level_label"), &level.to_string(), move |v| {
                         Message::SetCombatantI64(idx, "level", v)
                     }),
-                    labeled_input("EXP", &exp.to_string(), move |v| {
+                    labeled_input(i18n::tr("exp_label"), &exp.to_string(), move |v| {
                         Message::SetCombatantI64(idx, "exp", v)
                     }),
-                    labeled_input("HP", &hp.to_string(), move |v| {
+                    labeled_input(i18n::tr("hp_label"), &hp.to_string(), move |v| {
                         Message::SetCombatantI64(idx, "hp", v)
                     }),
-                    labeled_input("Max HP", &max_hp.to_string(), move |v| {
+                    labeled_input(i18n::tr("max_hp_label"), &max_hp.to_string(), move |v| {
                         Message::SetCombatantI64(idx, "max_hp", v)
                     }),
                 ]
@@ -221,7 +222,7 @@ pub fn view<'a>(
 
         let stats_card = container(
             column![
-                text("Attributes & Magic Points")
+                text(i18n::tr("attributes_mp"))
                     .font(theme::FONT_BOLD)
                     .size(15)
                     .color(theme::ACCENT_GOLD),
@@ -234,7 +235,8 @@ pub fn view<'a>(
         .padding(14)
         .style(theme::card_style);
 
-        let rune_sel = find_option(RUNE_OPTIONS, rune_id);
+        let rune_opts = rune_options();
+        let rune_sel = find_option(&rune_opts, rune_id);
         let elem_sel = find_option(WEAPON_ELEMENTS, w_elem);
         let piece_labels = ["Fire", "Water", "Wind", "Lightning", "Earth"];
         let mut pieces_row = row![].spacing(8);
@@ -249,16 +251,16 @@ pub fn view<'a>(
 
         let weapon_card = container(
             column![
-                text("Weapon, Rune & Rune Pieces")
+                text(i18n::tr("weapon_rune_pieces"))
                     .font(theme::FONT_BOLD)
                     .size(15)
                     .color(theme::ACCENT_GOLD),
                 row![
-                    labeled_input("Weapon Lv (1-16)", &w_lvl.to_string(), move |v| {
+                    labeled_input(i18n::tr("weapon_lv"), &w_lvl.to_string(), move |v| {
                         Message::SetCombatantWeaponLevel(idx, v)
                     }),
                     column![
-                        text("Active Element (monsyo[0])").size(12).color(theme::TEXT_MUTED),
+                        text(i18n::tr("active_element")).size(12).color(theme::TEXT_MUTED),
                         pick_list(WEAPON_ELEMENTS, Some(elem_sel), move |opt: NamedOption| {
                             Message::SetCombatantWeaponElement(idx, opt.id)
                         })
@@ -271,8 +273,8 @@ pub fn view<'a>(
                     .spacing(4)
                     .width(Length::FillPortion(1)),
                     column![
-                        text("Attached Rune").size(12).color(theme::TEXT_MUTED),
-                        pick_list(RUNE_OPTIONS, Some(rune_sel), move |opt: NamedOption| {
+                        text(i18n::tr("attached_rune")).size(12).color(theme::TEXT_MUTED),
+                        pick_list(rune_opts, Some(rune_sel), move |opt: NamedOption| {
                             Message::SetCombatantRune(idx, opt.id)
                         })
                         .width(Length::Fill)
@@ -285,7 +287,7 @@ pub fn view<'a>(
                     .width(Length::FillPortion(1)),
                 ]
                 .spacing(10),
-                text("Attached Rune Pieces (buki_data.monsyo[1..5])")
+                text(i18n::tr("attached_rune_pieces"))
                     .size(12)
                     .color(theme::TEXT_MUTED),
                 pieces_row,
@@ -298,7 +300,7 @@ pub fn view<'a>(
 
         let mut items_col = column![
             row![
-                text("Equipment & Personal Inventory (9 Slots)")
+                text(i18n::tr("equipment_inventory"))
                     .font(theme::FONT_BOLD)
                     .size(15)
                     .color(theme::ACCENT_GOLD),
@@ -409,7 +411,7 @@ pub fn view<'a>(
                     .on_press(Message::OpenItemModal(target, modal_title, default_cat)),
                 )
                 .push(
-                    button(text("Clear").size(11).color(theme::TEXT_PRIMARY))
+                    button(text(i18n::tr("clear")).size(11).color(theme::TEXT_PRIMARY))
                         .padding([5, 9])
                         .style(theme::secondary_button_style)
                         .on_press(Message::ApplyModalItem(target, 0, 0)),
@@ -433,14 +435,16 @@ pub fn view<'a>(
             .style(theme::card_style);
 
         scrollable(
-            column![header_card, vitals_card, stats_card, weapon_card, items_card].spacing(12),
+            column![header_card, vitals_card, stats_card, weapon_card, items_card]
+                .spacing(12)
+                .padding(iced::Padding { top: 0.0, right: 14.0, bottom: 16.0, left: 0.0 }),
         )
         .height(Length::Fill)
         .style(theme::scrollable_style)
         .into()
     } else {
         container(
-            text("No combatant data found in this save.")
+            text(i18n::tr("no_combatant_data"))
                 .size(13)
                 .color(theme::TEXT_MUTED),
         )
@@ -452,13 +456,14 @@ pub fn view<'a>(
     };
 
     column![
-        text("Combatants (player_base)")
+        text(i18n::tr("combatants_header"))
             .font(theme::FONT_BOLD)
             .size(20)
             .color(theme::TEXT_PRIMARY),
         row![left_pane, right_pane].spacing(12).height(Length::Fill),
     ]
     .spacing(10)
+    .padding(24)
     .into()
 }
 

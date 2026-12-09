@@ -122,8 +122,8 @@ fn view_character_list<'a>(
 
     container(
         column![
-            text("Battle Roster (1–83)").size(14).color(theme::ACCENT_GOLD),
-            text_input("Filter character...", search)
+            text(crate::i18n::tr("battle_roster")).size(14).color(theme::ACCENT_GOLD),
+            text_input(crate::i18n::tr("filter_char_placeholder"), search)
                 .on_input(Message::SetBattleSearch)
                 .padding(7)
                 .size(12)
@@ -187,11 +187,11 @@ fn view_character_detail<'a>(
                     .size(12)
                     .color(theme::TEXT_MUTED),
                 row![
-                    button(text("Restore HP & Max MP").size(12))
+                    button(text(crate::i18n::tr("restore_hp_mp")).size(12))
                         .padding([6, 12])
                         .style(theme::secondary_button_style)
                         .on_press(Message::RestoreBattleCharVitals(id)),
-                    button(text("Set Lv 99 & Max Weapon (16)").size(12))
+                    button(text(crate::i18n::tr("set_lv99_weapon")).size(12))
                         .padding([6, 12])
                         .style(theme::primary_button_style)
                         .on_press(Message::MaxBattleCharLevel(id)),
@@ -238,7 +238,7 @@ fn view_character_detail<'a>(
 
     let core_card = container(
         column![
-            text("Level, HP & Weapon").size(15).color(theme::ACCENT_GOLD),
+            text(crate::i18n::tr("level_hp_weapon")).size(15).color(theme::ACCENT_GOLD),
             stat_input_row("Level", doc.get_battle_char_i64(id, "level"), move |v| {
                 Message::SetBattleCharInt(id, "level", v)
             }),
@@ -255,7 +255,7 @@ fn view_character_detail<'a>(
                 Message::SetBattleCharInt(id, "buki_lv", v)
             }),
             row![
-                text("Weapon Rune")
+                text(crate::i18n::tr("weapon_rune"))
                     .size(13)
                     .color(theme::TEXT_MUTED)
                     .width(Length::Fixed(130.0)),
@@ -278,7 +278,7 @@ fn view_character_detail<'a>(
     .width(Length::Fill)
     .style(theme::card_style);
 
-    let mut para_col = column![text("Base Stats (para)").size(15).color(theme::ACCENT_GOLD)].spacing(8);
+    let mut para_col = column![text(crate::i18n::tr("base_stats")).size(15).color(theme::ACCENT_GOLD)].spacing(8);
     for (slot, label) in STAT_LABELS.iter().enumerate() {
         let val = doc.get_battle_char_array_i64(id, "para", slot);
         para_col = para_col.push(stat_input_row(label, val, move |v| {
@@ -354,7 +354,7 @@ fn view_character_detail<'a>(
     let mp_card = container(
         column![
             row![
-                text("Rune Magic Points (mp[0..3])").size(15).color(theme::ACCENT_GOLD),
+                text(crate::i18n::tr("rune_mp")).size(15).color(theme::ACCENT_GOLD),
                 Space::with_width(Length::Fill),
                 text("17 pts = 1 cast • Max 153").size(11).color(theme::TEXT_MUTED),
             ]
@@ -370,7 +370,7 @@ fn view_character_detail<'a>(
     // Equipped Runes (mon_eqp) & Rune Slot Unlock Levels (c_kotei_dat.mon_kosu_type[0..2])
     let rune_labels = ["Head / Forehead", "Right Hand", "Left Hand"];
     let mut rune_col = column![
-        text("Equipped Runes (mon_eqp)").size(15).color(theme::ACCENT_GOLD),
+        text(crate::i18n::tr("equipped_runes")).size(15).color(theme::ACCENT_GOLD),
     ]
     .spacing(10);
     for (slot, lbl) in rune_labels.iter().enumerate() {
@@ -465,13 +465,13 @@ fn view_character_detail<'a>(
     };
 
     let gear_row = row![
-        column![text("Helmet / Head").size(12).color(theme::TEXT_MUTED), helmet_widget]
+        column![text(crate::i18n::tr("helmet_head")).size(12).color(theme::TEXT_MUTED), helmet_widget]
             .spacing(4)
             .width(Length::FillPortion(1)),
-        column![text("Armor / Body").size(12).color(theme::TEXT_MUTED), armor_widget]
+        column![text(crate::i18n::tr("armor_body")).size(12).color(theme::TEXT_MUTED), armor_widget]
             .spacing(4)
             .width(Length::FillPortion(1)),
-        column![text("Shield").size(12).color(theme::TEXT_MUTED), shield_widget]
+        column![text(crate::i18n::tr("shield_slot")).size(12).color(theme::TEXT_MUTED), shield_widget]
             .spacing(4)
             .width(Length::FillPortion(1)),
     ]
@@ -532,7 +532,7 @@ fn view_character_detail<'a>(
                                 modal_title,
                                 Some(ItemCategory::Equip),
                             )),
-                        button(text("Clear").size(11))
+                        button(text(crate::i18n::tr("clear")).size(11))
                             .padding([5, 10])
                             .style(theme::secondary_button_style)
                             .on_press(Message::ApplyModalItem(target, 0, 0)),
@@ -554,11 +554,11 @@ fn view_character_detail<'a>(
 
     let equip_card = container(
         column![
-            text("Equipped Armor (bogu_eqp)").size(15).color(theme::ACCENT_GOLD),
+            text(crate::i18n::tr("equipped_armor")).size(15).color(theme::ACCENT_GOLD),
             gear_row,
             Space::with_height(Length::Fixed(6.0)),
             row![
-                text("Accessories & Battle Items (item_eqp[0..2])")
+                text(crate::i18n::tr("accessories_battle_items"))
                     .size(15)
                     .color(theme::ACCENT_GOLD),
                 Space::with_width(Length::Fill),

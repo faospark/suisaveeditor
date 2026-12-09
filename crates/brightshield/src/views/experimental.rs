@@ -140,7 +140,7 @@ pub fn view<'a>(
 
     let content = column![
         column![
-            text("Experimental: World Chests, Story Flags & Castle Flags")
+            text(crate::i18n::tr("experimental_header"))
                 .size(22)
                 .color(theme::TEXT_PRIMARY),
             text("Ground-truth 256 treasure chest catalog (t_box_flag) plus bit-level editors for event_flag and hon_flag.")
@@ -956,7 +956,7 @@ fn view_town_flags<'a>(doc: &'a SaveDocument, filter: &'a str) -> Element<'a, Me
         container(
             row![
                 column![
-                    text("Visited Towns & Viki Teleport Flags (town_flag[0..70])")
+                    text(crate::i18n::tr("visited_towns_header"))
                         .size(14)
                         .color(theme::ACCENT_GOLD),
                     text("Each town entry uses Bit 7 (0x80) and Bit 6 (0x40) to track visited and teleportable status.")

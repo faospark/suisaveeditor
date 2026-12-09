@@ -73,7 +73,7 @@ pub fn view<'a>(
         active_header = active_header.push(image(handle).width(44).height(44));
     }
     active_header = active_header.push(
-        text("Active Richmond Investigation (tantei_cano & tantei_ca_lv)")
+        text(crate::i18n::tr("active_investigation"))
             .size(15)
             .color(theme::ACCENT_GOLD),
     );
@@ -138,7 +138,7 @@ pub fn view<'a>(
 
     let toolbar = container(
         row![
-            text_input("Filter character by name or ID...", search)
+            text_input(crate::i18n::tr("search_char_placeholder"), search)
                 .on_input(Message::SetInvestigationSearch)
                 .padding(7)
                 .size(12)
@@ -152,7 +152,7 @@ pub fn view<'a>(
             .padding([6, 12])
             .style(theme::badge_style(theme::ACCENT_GOLD)),
             Space::with_width(Length::Fill),
-            button(text("Unlock All Clues").size(12))
+            button(text(crate::i18n::tr("unlock_all_clues")).size(12))
                 .padding([6, 12])
                 .style(theme::primary_button_style)
                 .on_press(Message::SetAllInvestigations(true)),
@@ -239,7 +239,7 @@ pub fn view<'a>(
 
     let content = column![
         column![
-            text("Richmond's Detective Investigations")
+            text(crate::i18n::tr("investigations_header"))
                 .size(22)
                 .color(theme::TEXT_PRIMARY),
             text("Each character has 2–4 secret clues stored as 4-bit levels in game_data.tantei_lv[0..64].")

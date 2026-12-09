@@ -4,6 +4,7 @@ use iced::widget::{
 use iced::{Alignment, Element, Length};
 
 use crate::data::{item_category, item_name, ItemCategory};
+use crate::i18n;
 use crate::save_file::SaveDocument;
 use crate::views::item_modal::ModalTarget;
 use crate::Message;
@@ -19,7 +20,7 @@ pub fn view<'a>(
 
     let mut key_grid = column![
         row![
-            text("Party Key Items (party_data.party_item[8])")
+            text(i18n::tr("party_key_items"))
                 .font(theme::FONT_BOLD)
                 .size(16)
                 .color(theme::ACCENT_GOLD),
@@ -49,7 +50,7 @@ pub fn view<'a>(
             };
             let badge_txt = if is_empty { "EMPTY" } else { cat.short_badge() };
             let i_name = if is_empty {
-                "Empty Slot".to_string()
+                i18n::tr("empty_slot").to_string()
             } else {
                 format!("#{:03} {}", item_id, item_name(item_id))
             };
@@ -75,7 +76,7 @@ pub fn view<'a>(
                             })
                             .width(Length::Fill),
                         button(
-                            text(if is_empty { "+ Select" } else { "Change..." })
+                            text(if is_empty { i18n::tr("select") } else { i18n::tr("change") })
                                 .size(11)
                                 .color(if is_empty {
                                     theme::current_accent().button_text_color()
@@ -94,7 +95,7 @@ pub fn view<'a>(
                             modal_title,
                             Some(ItemCategory::KeyItem),
                         )),
-                        button(text("Clear").size(11).color(theme::TEXT_PRIMARY))
+                        button(text(i18n::tr("clear")).size(11).color(theme::TEXT_PRIMARY))
                             .padding([5, 8])
                             .style(theme::secondary_button_style)
                             .on_press(Message::ApplyModalItem(target, 0, 0)),
@@ -140,7 +141,7 @@ pub fn view<'a>(
 
     let warehouse_controls = row![
         column![
-            text("Rock's Warehouse (azukari_kantei)")
+            text(i18n::tr("warehouse_title"))
                 .font(theme::FONT_BOLD)
                 .size(16)
                 .color(theme::TEXT_PRIMARY),
@@ -161,7 +162,7 @@ pub fn view<'a>(
             .size(15)
             .text_size(12),
         button(
-            text("+ Add Item")
+            text(i18n::tr("add_item"))
                 .size(12)
                 .color(theme::current_accent().button_text_color()),
         )
@@ -172,7 +173,7 @@ pub fn view<'a>(
             "Add Item to Rock's Warehouse".to_string(),
             None,
         )),
-        text_input("Search item name or ID...", search)
+        text_input(i18n::tr("search_items_placeholder"), search)
             .on_input(Message::WarehouseSearchChanged)
             .width(Length::Fixed(240.0))
             .padding([6, 10])
@@ -238,7 +239,7 @@ pub fn view<'a>(
                     ]
                     .spacing(2)
                     .width(Length::Fill),
-                    text("Normal:").size(12).color(theme::TEXT_MUTED),
+                    text(i18n::tr("normal_qty")).size(12).color(theme::TEXT_MUTED),
                     text_input("0", &normal_qty.to_string())
                         .on_input(move |v| {
                             let next = v.trim().parse::<i64>().unwrap_or(0);
@@ -248,7 +249,7 @@ pub fn view<'a>(
                         .padding([5, 8])
                         .size(12)
                         .style(theme::input_style),
-                    text("Unappraised (?):").size(12).color(theme::TEXT_MUTED),
+                    text(i18n::tr("unappraised_qty")).size(12).color(theme::TEXT_MUTED),
                     text_input("0", &unappraised_qty.to_string())
                         .on_input(move |v| {
                             let next = v.trim().parse::<i64>().unwrap_or(0);
@@ -266,7 +267,7 @@ pub fn view<'a>(
                             (normal_qty + 1).min(99),
                             unappraised_qty
                         )),
-                    button(text("Change...").size(11).color(theme::TEXT_PRIMARY))
+                    button(text(i18n::tr("change")).size(11).color(theme::TEXT_PRIMARY))
                         .padding([5, 9])
                         .style(theme::secondary_button_style)
                         .on_press(Message::OpenItemModal(
@@ -274,7 +275,7 @@ pub fn view<'a>(
                             format!("Replace #{item_id:03} {name}"),
                             Some(cat),
                         )),
-                    button(text("Clear").size(11).color(theme::TEXT_PRIMARY))
+                    button(text(i18n::tr("clear")).size(11).color(theme::TEXT_PRIMARY))
                         .padding([5, 9])
                         .style(theme::secondary_button_style)
                         .on_press(Message::SetWarehouseEntry(item_id, 0, 0)),
@@ -289,16 +290,17 @@ pub fn view<'a>(
     }
 
     column![
-        text("Key Items & Rock's Warehouse")
+        text(i18n::tr("inventory_header"))
             .font(theme::FONT_BOLD)
             .size(20)
             .color(theme::TEXT_PRIMARY),
         key_card,
         warehouse_controls,
-        scrollable(rows_col)
+        scrollable(rows_col.padding(iced::Padding { top: 0.0, right: 14.0, bottom: 0.0, left: 0.0 }))
             .height(Length::Fill)
             .style(theme::scrollable_style),
     ]
     .spacing(10)
+    .padding(24)
     .into()
 }

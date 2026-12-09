@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::gamedata::RecruitStatus;
+use crate::i18n::AppLanguage;
 use crate::save_file::{backup_dir_for, backup_path_for_save, migrate_loose_bak_files};
 use suisave_core::theme::{AccentTheme, BaseTheme};
 
@@ -13,6 +14,7 @@ const GAME_FOLDER_NAME: &str = "Suikoden I and II HD Remaster";
 
 #[derive(Debug, Clone)]
 pub struct AppSettings {
+    pub language: AppLanguage,
     pub custom_game_dir: Option<String>,
     pub base_theme: BaseTheme,
     pub accent_theme: AccentTheme,
@@ -21,6 +23,7 @@ pub struct AppSettings {
 impl Default for AppSettings {
     fn default() -> Self {
         Self {
+            language: AppLanguage::En,
             custom_game_dir: None,
             base_theme: BaseTheme::DarkNavy,
             accent_theme: AccentTheme::Yellow,
@@ -44,6 +47,11 @@ impl AppSettings {
         let Ok(val) = serde_json::from_str::<Value>(&raw) else {
             return Self::default();
         };
+        let language = val
+            .get("language")
+            .and_then(|v| v.as_str())
+            .map(AppLanguage::from_key)
+            .unwrap_or(AppLanguage::En);
         let custom_game_dir = val
             .get("custom_game_dir")
             .and_then(|v| v.as_str())
@@ -59,6 +67,7 @@ impl AppSettings {
             .map(AccentTheme::from_key)
             .unwrap_or(AccentTheme::Yellow);
         Self {
+            language,
             custom_game_dir,
             base_theme,
             accent_theme,
@@ -72,6 +81,7 @@ impl AppSettings {
                 .map_err(|e| format!("Failed to create settings folder: {e}"))?;
         }
         let val = serde_json::json!({
+            "language": self.language.key(),
             "custom_game_dir": self.custom_game_dir,
             "base_theme": self.base_theme.key(),
             "accent_theme": self.accent_theme.key(),
@@ -167,6 +177,7 @@ pub fn detect_game_env(custom_dir: Option<&Path>) -> GameEnvStatus {
     let plugins_dir = dir.join("BepInEx").join("plugins");
     let suikodenfix_path = if plugins_dir.is_dir() {
         find_plugin_dll(&plugins_dir, "suikodenfix", 0)
+            .or_else(|| find_plugin_dll(&plugins_dir, "suikoden_fix", 0))
     } else {
         None
     };
@@ -177,10 +188,7 @@ pub fn detect_game_env(custom_dir: Option<&Path>) -> GameEnvStatus {
         .map(|p| p.is_dir())
         .unwrap_or(false);
 
-    let cfg_path = dir
-        .join("BepInEx")
-        .join("config")
-        .join("SuikodenFix.cfg");
+    let cfg_path = resolve_suikodenfix_cfg_path(&dir);
     let edit_save_enabled = read_cfg_bool(&cfg_path, "EditSave");
 
     GameEnvStatus {
@@ -240,11 +248,21 @@ fn read_cfg_bool(cfg_path: &Path, key: &str) -> Option<bool> {
     None
 }
 
+fn resolve_suikodenfix_cfg_path(game_dir: &Path) -> PathBuf {
+    let config_dir = game_dir.join("BepInEx").join("config");
+    let primary = config_dir.join("d3xMachina.suikoden_fix.cfg");
+    if primary.is_file() {
+        return primary;
+    }
+    let legacy = config_dir.join("SuikodenFix.cfg");
+    if legacy.is_file() {
+        return legacy;
+    }
+    primary
+}
+
 pub fn set_edit_save_enabled(game_dir: &Path, enabled: bool) -> Result<(), String> {
-    let cfg_path = game_dir
-        .join("BepInEx")
-        .join("config")
-        .join("SuikodenFix.cfg");
+    let cfg_path = resolve_suikodenfix_cfg_path(game_dir);
     let content = fs::read_to_string(&cfg_path)
         .map_err(|e| format!("Could not read {}: {e}", cfg_path.display()))?;
 
