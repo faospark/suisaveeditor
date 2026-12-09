@@ -18,9 +18,10 @@ All notable changes to the Suikoden I & II HD Remaster Save Editors.
 - **Bright Shield & Soul Eater Localization Coverage**:
   - Localized remaining view headers, section titles, filter buttons, search placeholders, and recruitment status dropdowns across **Recruits**, **Combatants**, **Castle**, **Cooking**, **Investigations**, **Experimental**, and **Data Values**.
   - Renamed Soul Eater's `108 Stars` sidebar tab to **Recruits** for consistency with Bright Shield.
-- **Soul Eater Scrollbar & Paint Bit Order**:
+- **Soul Eater Scrollbar, Party Count & Character IDs**:
   - Fixed Soul Eater's scrollbar placement by removing outer container padding around scrollable panes so scrollbars sit flush on the right edge without overlapping buttons.
   - Corrected Ivanov's Mural paint bit order to match `D_wall_c.check_enogu` (`Red`, `Blue`, `Yellow`, `Green`, `White`, `Black`, `Pink`).
+  - Fixed active party display to respect `party_data.player_kazu` (ignoring stale trailing `chara_code` slots), compact active party slots on edit, and corrected 18 swapped Suikoden I character IDs to match `Ws_face_c.FACE_ID_CONVERT_TABLE` across all languages.
 
 ## [SoulEater 0.1.0] - Dec 9, 2026 (Native Desktop — Suikoden I)
 

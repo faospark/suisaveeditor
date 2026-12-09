@@ -142,15 +142,17 @@ impl SaveDocument {
 
     pub fn party_members(&self) -> [i64; 6] {
         let mut out = [-1; 6];
-        if let Some(arr) = self
-            .data
-            .get("party_data")
-            .and_then(|v| v.get("chara_code"))
-            .and_then(|v| v.as_array())
-        {
-            for (i, slot) in out.iter_mut().enumerate() {
-                if let Some(v) = arr.get(i).and_then(|x| x.as_i64()) {
-                    *slot = v;
+        if let Some(pd) = self.data.get("party_data") {
+            let active_count = pd
+                .get("player_kazu")
+                .and_then(|v| v.as_i64())
+                .unwrap_or(6)
+                .clamp(0, 6) as usize;
+            if let Some(arr) = pd.get("chara_code").and_then(|v| v.as_array()) {
+                for i in 0..active_count {
+                    if let Some(v) = arr.get(i).and_then(|x| x.as_i64()) {
+                        out[i] = v;
+                    }
                 }
             }
         }
@@ -161,17 +163,25 @@ impl SaveDocument {
         if slot >= 6 {
             return;
         }
+        let mut current = self.party_members();
+        current[slot] = char_id;
+        // Compact active members to the front so player_kazu matches active slots cleanly.
+        let mut compacted = [-1i64; 6];
+        let mut count = 0usize;
+        for id in current {
+            if id >= 0 {
+                compacted[count] = id;
+                count += 1;
+            }
+        }
         if let Some(party) = self.data.get_mut("party_data").and_then(|v| v.as_object_mut()) {
             if let Some(arr) = party.get_mut("chara_code").and_then(|v| v.as_array_mut()) {
-                if let Some(elem) = arr.get_mut(slot) {
-                    *elem = Value::Number(char_id.into());
+                for i in 0..6 {
+                    if let Some(elem) = arr.get_mut(i) {
+                        *elem = Value::Number(compacted[i].into());
+                    }
                 }
-                let count = arr
-                    .iter()
-                    .take(6)
-                    .filter(|v| v.as_i64().unwrap_or(-1) >= 0)
-                    .count() as i64;
-                party.insert("player_kazu".to_string(), Value::Number(count.into()));
+                party.insert("player_kazu".to_string(), Value::Number((count as i64).into()));
                 self.dirty = true;
             }
         }

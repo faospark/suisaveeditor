@@ -461,14 +461,17 @@ fn summarize_save_file(path: &Path, file_name: &str) -> Option<SaveSlotSummary> 
         .to_string();
 
     let mut party_members = [-1; 6];
-    if let Some(arr) = data
-        .get("party_data")
-        .and_then(|v| v.get("chara_code"))
-        .and_then(|v| v.as_array())
-    {
-        for (i, slot) in party_members.iter_mut().enumerate() {
-            if let Some(v) = arr.get(i).and_then(|x| x.as_i64()) {
-                *slot = v;
+    if let Some(pd) = data.get("party_data") {
+        let active_count = pd
+            .get("player_kazu")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(6)
+            .clamp(0, 6) as usize;
+        if let Some(arr) = pd.get("chara_code").and_then(|v| v.as_array()) {
+            for i in 0..active_count {
+                if let Some(v) = arr.get(i).and_then(|x| x.as_i64()) {
+                    party_members[i] = v;
+                }
             }
         }
     }
