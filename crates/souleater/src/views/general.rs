@@ -1,6 +1,5 @@
 use iced::widget::{
-    button, column, container, horizontal_rule, image, pick_list, row, scrollable, text,
-    text_input, Space,
+    button, column, container, image, pick_list, row, scrollable, text, text_input, Space,
 };
 use iced::{Alignment, Element, Length};
 
@@ -47,17 +46,17 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
                 .spacing(4)
                 .width(Length::FillPortion(1)),
                 column![
-                    text("Potch (0 - 999,999)").size(12).color(theme::TEXT_MUTED),
+                    text("Potch").size(12).color(theme::TEXT_MUTED),
                     row![
                         text_input("0", &potch)
                             .on_input(Message::SetPotch)
                             .padding([7, 10])
                             .size(13)
                             .style(theme::input_style),
-                        button(text("Max").size(12).color(theme::TEXT_PRIMARY))
+                        button(text("9,999,999").size(12).color(theme::TEXT_PRIMARY))
                             .padding([7, 12])
                             .style(theme::secondary_button_style)
-                            .on_press(Message::SetPotch("999999".to_string())),
+                            .on_press(Message::SetPotch("9999999".to_string())),
                     ]
                     .spacing(6),
                 ]
@@ -131,7 +130,7 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
             let selected = find_option(&party_opts, cid);
 
             let portrait_elem: Element<'a, Message> = if cid >= 0 {
-                if let Some(handle) = portraits.get(cid) {
+                let inner: Element<'a, Message> = if let Some(handle) = portraits.get(cid) {
                     image(handle)
                         .width(Length::Fixed(48.0))
                         .height(Length::Fixed(48.0))
@@ -144,17 +143,22 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
                     )
                     .width(Length::Fixed(48.0))
                     .height(Length::Fixed(48.0))
-                    .center_x(Length::Fill)
-                    .center_y(Length::Fill)
+                    .center_x(Length::Fixed(48.0))
+                    .center_y(Length::Fixed(48.0))
                     .style(theme::badge_style(theme::border_subtle()))
                     .into()
-                }
+                };
+                button(inner)
+                    .padding(2)
+                    .style(theme::portrait_button_style)
+                    .on_press(Message::JumpToCombatant(cid))
+                    .into()
             } else {
                 container(text("-").size(14).color(theme::TEXT_MUTED))
                     .width(Length::Fixed(48.0))
                     .height(Length::Fixed(48.0))
-                    .center_x(Length::Fill)
-                    .center_y(Length::Fill)
+                    .center_x(Length::Fixed(48.0))
+                    .center_y(Length::Fixed(48.0))
                     .style(theme::empty_slot_card_style)
                     .into()
             };
@@ -277,7 +281,6 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
                 .font(theme::FONT_BOLD)
                 .size(20)
                 .color(theme::TEXT_PRIMARY),
-            horizontal_rule(1),
             hero_card,
             party_card,
             location_card,

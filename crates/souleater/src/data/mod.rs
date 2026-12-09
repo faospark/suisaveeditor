@@ -194,8 +194,8 @@ pub const WEAPON_ELEMENTS: &[NamedOption] = &[
     opt(1, "1: Fire"),
     opt(2, "2: Water"),
     opt(3, "3: Wind"),
-    opt(4, "4: Earth"),
-    opt(5, "5: Thunder"),
+    opt(4, "4: Lightning"),
+    opt(5, "5: Earth"),
 ];
 
 pub const SOUBI_SLOTS: &[NamedOption] = &[
@@ -287,20 +287,79 @@ impl ItemCategory {
             ItemCategory::RuneOrb => "Rune Orbs",
         }
     }
+
+    pub fn short_badge(self) -> &'static str {
+        match self {
+            ItemCategory::All => "ALL",
+            ItemCategory::Headgear => "HEAD",
+            ItemCategory::Armor => "ARM",
+            ItemCategory::Consumable => "ITEM",
+            ItemCategory::Accessory => "ACC",
+            ItemCategory::Shield => "SHD",
+            ItemCategory::RunePiece => "PCE",
+            ItemCategory::KeyItem => "KEY",
+            ItemCategory::Collection => "COL",
+            ItemCategory::Antique => "ANT",
+            ItemCategory::RuneOrb => "RUNE",
+        }
+    }
+
+    pub fn color(self) -> iced::Color {
+        match self {
+            ItemCategory::All => suisave_core::theme::TEXT_MUTED,
+            ItemCategory::Consumable => suisave_core::theme::ACCENT_GREEN,
+            ItemCategory::Headgear => suisave_core::theme::ACCENT_CYAN,
+            ItemCategory::Armor => suisave_core::theme::ACCENT_CYAN,
+            ItemCategory::Shield => suisave_core::theme::ACCENT_CYAN,
+            ItemCategory::Accessory => suisave_core::theme::ACCENT_GOLD,
+            ItemCategory::RunePiece => suisave_core::theme::ACCENT_PURPLE,
+            ItemCategory::RuneOrb => suisave_core::theme::ACCENT_PURPLE,
+            ItemCategory::KeyItem => suisave_core::theme::ACCENT_LIME,
+            ItemCategory::Collection => suisave_core::theme::ACCENT_ROSE,
+            ItemCategory::Antique => suisave_core::theme::ACCENT_GOLD,
+        }
+    }
+
+    pub fn default_data(self) -> i64 {
+        match self {
+            ItemCategory::Consumable => 1,
+            _ => 0,
+        }
+    }
+
+    pub fn default_soubi(self) -> i64 {
+        match self {
+            ItemCategory::Headgear => 1,
+            ItemCategory::Armor => 2,
+            ItemCategory::Shield => 3,
+            ItemCategory::Accessory => 4,
+            _ => 0,
+        }
+    }
+}
+
+pub fn items_in_category(cat: ItemCategory) -> Vec<NamedOption> {
+    (1..=179)
+        .filter(|&id| cat == ItemCategory::All || item_category(id) == cat)
+        .map(|id| NamedOption {
+            id,
+            label: item_name(id),
+        })
+        .collect()
 }
 
 pub fn item_category(id: i64) -> ItemCategory {
     match id {
         1..=8 => ItemCategory::Headgear,
         9..=24 => ItemCategory::Armor,
-        25..=29 | 72..=73 => ItemCategory::Consumable,
-        30..=59 => ItemCategory::Accessory,
-        60..=64 | 74..=79 => ItemCategory::RunePiece,
+        25..=26 | 71..=73 => ItemCategory::Consumable,
+        27..=56 => ItemCategory::Accessory,
+        57..=61 | 74..=79 => ItemCategory::RunePiece,
+        62..=66 | 135..=153 | 164..=169 | 171..=172 => ItemCategory::RuneOrb,
         67..=70 => ItemCategory::Shield,
-        80..=90 | 154..=163 | 173..=179 => ItemCategory::KeyItem,
+        80..=90 | 155..=163 | 173..=179 => ItemCategory::KeyItem,
         91..=113 => ItemCategory::Collection,
-        114..=134 => ItemCategory::Antique,
-        135..=153 | 164..=172 => ItemCategory::RuneOrb,
+        114..=134 | 154 => ItemCategory::Antique,
         _ => ItemCategory::All,
     }
 }
@@ -334,51 +393,51 @@ pub fn item_name(id: i64) -> &'static str {
         24 => "Windspun Armor",
         25 => "Medicine",
         26 => "Antitoxin",
-        27 => "Needle",
-        28 => "Ration",
-        29 => "Sacred Water",
-        30 => "Wooden Shoes",
-        31 => "Boots",
-        32 => "Toe Shoes",
-        33 => "Winged Boots",
-        34 => "Earth Boots",
-        35 => "Gloves",
-        36 => "Gauntlet",
-        37 => "Silverlet",
-        38 => "Goldlet",
-        39 => "Main-Gauche",
-        40 => "Power Gloves",
-        41 => "Cape",
-        42 => "Fur Cape",
-        43 => "Cape of Darkness",
-        44 => "Crimson Cape",
-        45 => "Circlet",
-        46 => "Blue Ribbon",
-        47 => "Feather",
-        48 => "Silver Ring",
-        49 => "Greaves",
-        50 => "Shoulder Pads",
-        51 => "Emblem",
-        52 => "Star Earrings",
-        53 => "Rose Brooch",
-        54 => "Guard Ring",
-        55 => "Speed Ring",
-        56 => "Power Ring",
-        57 => "Collar",
-        58 => "Silver Collar",
-        59 => "Gold Collar",
-        60 => "Fire Rune Piece",
-        61 => "Water Rune Piece",
-        62 => "Wind Rune Piece",
-        63 => "Lightning Rune Piece",
-        64 => "Earth Rune Piece",
-        65 => "Unused (65)",
-        66 => "Unused (66)",
+        27 => "Wooden Shoes",
+        28 => "Boots",
+        29 => "Toe Shoes",
+        30 => "Winged Boots",
+        31 => "Earth Boots",
+        32 => "Gloves",
+        33 => "Gauntlet",
+        34 => "Silverlet",
+        35 => "Goldlet",
+        36 => "Main-Gauche",
+        37 => "Power Gloves",
+        38 => "Cape",
+        39 => "Fur Cape",
+        40 => "Cape of Darkness",
+        41 => "Crimson Cape",
+        42 => "Circlet",
+        43 => "Blue Ribbon",
+        44 => "Feather",
+        45 => "Silver Ring",
+        46 => "Greaves",
+        47 => "Shoulder Pads",
+        48 => "Emblem",
+        49 => "Star Earrings",
+        50 => "Rose Brooch",
+        51 => "Guard Ring",
+        52 => "Speed Ring",
+        53 => "Power Ring",
+        54 => "Collar",
+        55 => "Silver Collar",
+        56 => "Gold Collar",
+        57 => "Fire Rune Piece",
+        58 => "Water Rune Piece",
+        59 => "Wind Rune Piece",
+        60 => "Lightning Rune Piece",
+        61 => "Earth Rune Piece",
+        62 => "Fire Orb",
+        63 => "Water Orb",
+        64 => "Wind Orb",
+        65 => "Lightning Orb",
+        66 => "Earth Orb",
         67 => "Wooden Shield",
         68 => "Iron Shield",
         69 => "Chaos Shield",
         70 => "Earth Shield",
-        71 => "Unused (71)",
+        71 => "Needle",
         72 => "Mega Medicine",
         73 => "Escape Talisman",
         74 => "STR Rune Piece",
@@ -477,7 +536,7 @@ pub fn item_name(id: i64) -> &'static str {
         167 => "Cyclone Orb",
         168 => "Mother Earth Orb",
         169 => "Thunder Orb",
-        170 => "Unused Orb (170)",
+        170 => "Junk",
         171 => "Sound Orb",
         172 => "Window Orb",
         173 => "Illustrated War Scroll",
@@ -486,7 +545,7 @@ pub fn item_name(id: i64) -> &'static str {
         176 => "Engine",
         177 => "Blueprints",
         178 => "Bronze Axe",
-        179 => "Dragon Seal",
+        179 => "Mathiu's Letter (2)",
         _ => "Unknown Item",
     }
 }

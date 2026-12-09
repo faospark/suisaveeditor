@@ -1,12 +1,12 @@
 use iced::widget::{
-    button, checkbox, column, container, horizontal_rule, pick_list, row, scrollable, text,
-    Space,
+    button, checkbox, column, container, image, pick_list, row, scrollable, text, Space,
 };
 use iced::{Alignment, Element, Length};
 
 use crate::data::{
     find_option, NamedOption, BATH_PAINTING_OPTIONS, BATH_URN_OPTIONS,
 };
+use crate::gamedata::PortraitCache;
 use crate::save_file::SaveDocument;
 use crate::Message;
 use suisave_core::theme;
@@ -19,77 +19,135 @@ const CASTLE_LEVELS: &[NamedOption] = &[
     NamedOption { id: 4, label: "Lv 4 - Grand Castle & Bathhouse" },
 ];
 
-const WINDOW_SETS: &[NamedOption] = &[
-    NamedOption { id: 0, label: "0: Default" },
-    NamedOption { id: 1, label: "1: Window Set 1" },
-    NamedOption { id: 2, label: "2: Window Set 2" },
-    NamedOption { id: 3, label: "3: Window Set 3" },
-    NamedOption { id: 4, label: "4: Window Set 4" },
-    NamedOption { id: 5, label: "5: Window Set 5" },
-];
+fn staff_header<'a>(
+    portraits: &'a PortraitCache,
+    char_id: i64,
+    title: &'a str,
+    subtitle: &'a str,
+) -> Element<'a, Message> {
+    let portrait: Element<'a, Message> = if let Some(handle) = portraits.get(char_id) {
+        container(image(handle).width(42).height(42))
+            .padding(2)
+            .style(theme::portrait_card_style(false))
+            .into()
+    } else {
+        container(text("?").size(14).color(theme::TEXT_MUTED))
+            .width(46)
+            .height(46)
+            .center_x(Length::Fixed(46.0))
+            .center_y(Length::Fixed(46.0))
+            .style(theme::portrait_card_style(false))
+            .into()
+    };
 
-const SOUND_SETS: &[NamedOption] = &[
-    NamedOption { id: 0, label: "0: Default" },
-    NamedOption { id: 1, label: "1: Sound Set 1" },
-    NamedOption { id: 2, label: "2: Sound Set 2" },
-    NamedOption { id: 3, label: "3: Sound Set 3" },
-    NamedOption { id: 4, label: "4: Sound Set 4" },
-    NamedOption { id: 5, label: "5: Sound Set 5" },
-];
+    row![
+        portrait,
+        column![
+            text(title)
+                .font(theme::FONT_BOLD)
+                .size(16)
+                .color(theme::TEXT_PRIMARY),
+            text(subtitle).size(11).color(theme::TEXT_MUTED),
+        ]
+        .spacing(2),
+    ]
+    .spacing(10)
+    .align_y(Alignment::Center)
+    .into()
+}
 
-pub fn view<'a>(doc: &'a SaveDocument) -> Element<'a, Message> {
+pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<'a, Message> {
     let castle_lv = doc.castle_level();
     let tosyokan = doc.tosyokan();
     let hekiga_painted = doc.hekiga(0);
     let hekiga_turned = doc.hekiga(1);
-    let win_set = doc.window_set();
-    let snd_set = doc.sound_set();
+    let win_mask = doc.window_set();
+    let snd_mask = doc.sound_set();
+    let win_count = (win_mask & 0x0F).count_ones();
+    let snd_count = (snd_mask & 0x0F).count_ones();
 
-    let castle_card = container(
-        column![
-            text("Castle & Bathhouse Level (shiro_data.level)")
-                .font(theme::FONT_BOLD)
+    let mut win_checks = row![].spacing(14);
+    for bit in 0..4 {
+        let checked = (win_mask & (1 << bit)) != 0;
+        win_checks = win_checks.push(
+            checkbox(format!("Window Set {bit}"), checked)
+                .on_toggle(move |val| Message::ToggleWindowSetBit(bit, val))
                 .size(16)
-                .color(theme::TEXT_PRIMARY),
+                .text_size(13),
+        );
+    }
+
+    let mut snd_checks = row![].spacing(14);
+    let sound_labels = ["Set 0 (Voices)", "Set 1 (Animals)", "Set 2 (Instr.)", "Set 3 (Drums)"];
+    for bit in 0..4 {
+        let checked = (snd_mask & (1 << bit)) != 0;
+        snd_checks = snd_checks.push(
+            checkbox(sound_labels[bit], checked)
+                .on_toggle(move |val| Message::ToggleSoundSetBit(bit, val))
+                .size(16)
+                .text_size(13),
+        );
+    }
+
+    let ui_sets_card = container(
+        column![
             row![
-                pick_list(
-                    CASTLE_LEVELS,
-                    Some(find_option(CASTLE_LEVELS, castle_lv)),
-                    |opt: NamedOption| Message::SetCastleLevel(opt.id)
-                )
-                .width(Length::Fixed(280.0))
-                .padding([7, 10])
-                .text_size(13)
-                .style(theme::pick_list_style)
-                .menu_style(theme::pick_list_menu_style),
-                Space::with_width(Length::Fill),
-                text("Window Set:")
-                    .size(12)
-                    .color(theme::TEXT_MUTED),
-                pick_list(
-                    WINDOW_SETS,
-                    Some(find_option(WINDOW_SETS, win_set)),
-                    |opt: NamedOption| Message::SetWindowSet(opt.id)
-                )
-                .padding([7, 10])
-                .text_size(12)
-                .style(theme::pick_list_style)
-                .menu_style(theme::pick_list_menu_style),
-                text("Sound Set:")
-                    .size(12)
-                    .color(theme::TEXT_MUTED),
-                pick_list(
-                    SOUND_SETS,
-                    Some(find_option(SOUND_SETS, snd_set)),
-                    |opt: NamedOption| Message::SetSoundSet(opt.id)
-                )
-                .padding([7, 10])
-                .text_size(12)
-                .style(theme::pick_list_style)
-                .menu_style(theme::pick_list_menu_style),
+                column![
+                    row![
+                        staff_header(
+                            portraits,
+                            87,
+                            "Window Sets Collected",
+                            "Window • tmpEventFlagS[36] bits 0–3"
+                        ),
+                        Space::with_width(Length::Fill),
+                        container(
+                            text(format!("{win_count} / 4"))
+                                .size(11)
+                                .color(theme::ACCENT_GOLD),
+                        )
+                        .padding([3, 8])
+                        .style(theme::badge_style(theme::ACCENT_GOLD)),
+                        button(text("Unlock All 4").size(11).color(theme::TEXT_PRIMARY))
+                            .padding([4, 10])
+                            .style(theme::secondary_button_style)
+                            .on_press(Message::UnlockAllWindowSets),
+                    ]
+                    .spacing(8)
+                    .align_y(Alignment::Center),
+                    win_checks,
+                ]
+                .spacing(10)
+                .width(Length::FillPortion(1)),
+                column![
+                    row![
+                        staff_header(
+                            portraits,
+                            86,
+                            "Sound Sets Collected",
+                            "Melodye • tmpEventFlagS[36] bits 4–7"
+                        ),
+                        Space::with_width(Length::Fill),
+                        container(
+                            text(format!("{snd_count} / 4"))
+                                .size(11)
+                                .color(theme::ACCENT_CYAN),
+                        )
+                        .padding([3, 8])
+                        .style(theme::badge_style(theme::ACCENT_CYAN)),
+                        button(text("Unlock All 4").size(11).color(theme::TEXT_PRIMARY))
+                            .padding([4, 10])
+                            .style(theme::secondary_button_style)
+                            .on_press(Message::UnlockAllSoundSets),
+                    ]
+                    .spacing(8)
+                    .align_y(Alignment::Center),
+                    snd_checks,
+                ]
+                .spacing(10)
+                .width(Length::FillPortion(1)),
             ]
-            .spacing(10)
-            .align_y(Alignment::Center),
+            .spacing(20),
         ]
         .spacing(10),
     )
@@ -111,10 +169,12 @@ pub fn view<'a>(doc: &'a SaveDocument) -> Element<'a, Message> {
     let books_card = container(
         column![
             row![
-                text("Library Old Books (shiro_data.tosyokan)")
-                    .font(theme::FONT_BOLD)
-                    .size(16)
-                    .color(theme::TEXT_PRIMARY),
+                staff_header(
+                    portraits,
+                    93,
+                    "Library Old Books",
+                    "Hugo • shiro_data.tosyokan"
+                ),
                 Space::with_width(Length::Fill),
                 button(text("Unlock All 8").size(12).color(theme::TEXT_PRIMARY))
                     .padding([5, 12])
@@ -155,10 +215,12 @@ pub fn view<'a>(doc: &'a SaveDocument) -> Element<'a, Message> {
     let mural_card = container(
         column![
             row![
-                text("Ivan's Mural & Paints (shiro_data.hekiga)")
-                    .font(theme::FONT_BOLD)
-                    .size(16)
-                    .color(theme::TEXT_PRIMARY),
+                staff_header(
+                    portraits,
+                    94,
+                    "Ivanov's Mural & Paints",
+                    "Ivanov • shiro_data.hekiga"
+                ),
                 Space::with_width(Length::Fill),
                 button(text("Complete Mural").size(12).color(theme::TEXT_PRIMARY))
                     .padding([5, 12])
@@ -246,10 +308,45 @@ pub fn view<'a>(doc: &'a SaveDocument) -> Element<'a, Message> {
 
     let bath_card = container(
         column![
-            text("Bathhouse Decor (shiro_data.furo[8])")
-                .font(theme::FONT_BOLD)
-                .size(16)
-                .color(theme::TEXT_PRIMARY),
+            staff_header(
+                portraits,
+                95,
+                "Bathhouse Decor",
+                "Sansuke • shiro_data.furo[8]"
+            ),
+            row![
+                staff_header(
+                    portraits,
+                    95,
+                    "Bathhouse & Castle Level",
+                    "Sansuke • shiro_data.level & shiro_data.furo[8]"
+                ),
+                Space::with_width(Length::Fill),
+                container(
+                    text(format!("Lv. {castle_lv}"))
+                        .size(11)
+                        .color(theme::ACCENT_CYAN),
+                )
+                .padding([3, 9])
+                .style(theme::badge_style(theme::ACCENT_CYAN)),
+            ]
+            .align_y(Alignment::Center),
+            column![
+                text("Bathhouse / Castle Level (shiro_data.level)")
+                    .size(11)
+                    .color(theme::TEXT_MUTED),
+                pick_list(
+                    CASTLE_LEVELS,
+                    Some(find_option(CASTLE_LEVELS, castle_lv)),
+                    |opt: NamedOption| Message::SetCastleLevel(opt.id)
+                )
+                .width(Length::Fixed(300.0))
+                .padding([7, 10])
+                .text_size(13)
+                .style(theme::pick_list_style)
+                .menu_style(theme::pick_list_menu_style),
+            ]
+            .spacing(4),
             urn_rows,
             wall_row,
         ]
@@ -265,11 +362,10 @@ pub fn view<'a>(doc: &'a SaveDocument) -> Element<'a, Message> {
                 .font(theme::FONT_BOLD)
                 .size(20)
                 .color(theme::TEXT_PRIMARY),
-            horizontal_rule(1),
-            castle_card,
+            bath_card,
+            ui_sets_card,
             books_card,
             mural_card,
-            bath_card,
         ]
         .spacing(12),
     )

@@ -1,5 +1,5 @@
 use iced::widget::{
-    button, column, container, horizontal_rule, row, scrollable, text, text_input, Space,
+    button, column, container, row, scrollable, text, text_input, Space,
 };
 use iced::{Alignment, Element, Length};
 
@@ -104,7 +104,6 @@ pub fn view<'a>(doc: &'a SaveDocument, search: &'a str) -> Element<'a, Message> 
 
     column![
         header,
-        horizontal_rule(1),
         scrollable(rows_col)
             .height(Length::Fill)
             .style(theme::scrollable_style),

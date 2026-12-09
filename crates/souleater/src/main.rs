@@ -26,6 +26,7 @@ use gamedata::PortraitCache;
 use save_file::SaveDocument;
 use suisave_core::backup::{pick_open_file_async, pick_save_as_file_async};
 use suisave_core::theme::{self, AccentTheme, BaseTheme};
+use views::item_modal::{ItemModalState, ModalTarget};
 use views::notification_modal::NotificationModalState;
 use views::restore_modal::RestoreModalState;
 use views::stars::StarsFilter;
@@ -38,6 +39,25 @@ const MATERIAL_SYMBOLS_TTF: &[u8] =
     include_bytes!("../../../assets/fonts/MaterialSymbolsRounded.ttf");
 
 pub fn main() -> iced::Result {
+    #[cfg(windows)]
+    let _single_instance = match acquire_single_instance() {
+        Some(guard) => guard,
+        None => return Ok(()),
+    };
+
+    std::panic::set_hook(Box::new(|info| {
+        let log_dir = std::env::var_os("APPDATA")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("."))
+            .join("SoulEater");
+        let _ = std::fs::create_dir_all(&log_dir);
+        let bt = std::backtrace::Backtrace::force_capture();
+        let _ = std::fs::write(
+            log_dir.join("crash.log"),
+            format!("Panic: {info}\n\nBacktrace:\n{bt}"),
+        );
+    }));
+
     let icon = window::icon::from_file_data(APP_ICON_PNG, None).ok();
     iced::application("SoulEater — Suikoden I Save Editor", App::update, App::view)
         .font(NOTO_SANS_CJK_OTF)
@@ -64,6 +84,7 @@ struct App {
     env: GameEnvStatus,
     saves: Vec<SaveSlotSummary>,
     snapshots: Vec<SnapshotInfo>,
+    saves_search: String,
     sort_mode: SavesSortMode,
     last_dir: Option<PathBuf>,
     status_message: Option<(String, bool)>,
@@ -84,6 +105,7 @@ struct App {
     // Warehouse UI state
     warehouse_search: String,
     warehouse_category: Option<ItemCategory>,
+    warehouse_show_all: bool,
 
     // Flags UI state
     flags_search: String,
@@ -92,6 +114,7 @@ struct App {
     game_dir_input: String,
 
     // Modals
+    item_modal: Option<ItemModalState>,
     restore_modal: Option<RestoreModalState>,
     notification_modal: Option<NotificationModalState>,
 }
@@ -133,6 +156,7 @@ impl Default for App {
             env,
             saves,
             snapshots,
+            saves_search: String::new(),
             sort_mode,
             last_dir,
             status_message: None,
@@ -145,8 +169,10 @@ impl Default for App {
             combatant_search: String::new(),
             warehouse_search: String::new(),
             warehouse_category: None,
+            warehouse_show_all: false,
             flags_search: String::new(),
             game_dir_input,
+            item_modal: None,
             restore_modal: None,
             notification_modal: None,
         }
@@ -166,12 +192,20 @@ pub enum Message {
     SaveAs,
     SaveAsPicked(Option<PathBuf>),
     RefreshSaves,
+    SavesSearchChanged(String),
     SavesSortChanged(SavesSortMode),
     CreateSnapshot,
     SelectSnapshot(PathBuf),
     ToggleSnapshotEntry(String, bool),
     RestoreSnapshotAll(PathBuf),
     RestoreSnapshotSelected(PathBuf),
+
+    // Item Selection Modal
+    OpenItemModal(ModalTarget, String, Option<ItemCategory>),
+    CloseItemModal,
+    SetModalSearch(String),
+    SetModalCategory(Option<ItemCategory>),
+    ApplyModalItem(ModalTarget, i64, i64),
 
     // Restore / Diff Modal & Notification Modal
     OpenRestoreModal(PathBuf),
@@ -186,6 +220,7 @@ pub enum Message {
     SetPotch(String),
     SetPlayTimePart(usize, String),
     SetPartyMember(usize, i64),
+    JumpToCombatant(i64),
     SetPartyI64(&'static str, String),
 
     // 108 Stars Tab
@@ -204,6 +239,7 @@ pub enum Message {
     SetCombatantMp(usize, usize, String),
     SetCombatantWeaponLevel(usize, String),
     SetCombatantWeaponElement(usize, i64),
+    SetCombatantRunePiece(usize, usize, String),
     SetCombatantRune(usize, i64),
     SetCombatantItem(usize, usize, i64, i64, i64),
 
@@ -211,12 +247,15 @@ pub enum Message {
     SetPartyKeyItem(usize, i64),
     WarehouseSearchChanged(String),
     WarehouseCategoryChanged(Option<ItemCategory>),
+    WarehouseShowAllChanged(bool),
     SetWarehouseEntry(usize, i64, i64),
 
     // Castle HQ Tab
     SetCastleLevel(i64),
-    SetWindowSet(i64),
-    SetSoundSet(i64),
+    ToggleWindowSetBit(usize, bool),
+    UnlockAllWindowSets,
+    ToggleSoundSetBit(usize, bool),
+    UnlockAllSoundSets,
     ToggleOldBook(usize, bool),
     UnlockAllOldBooks,
     ToggleHekigaBit(usize, usize, bool),
@@ -252,7 +291,7 @@ impl App {
             }
             keyboard::Key::Character("s") if modifiers.control() => Some(Message::Save),
             keyboard::Key::Named(keyboard::key::Named::Escape) => {
-                Some(Message::CloseRestoreModal)
+                Some(Message::CloseItemModal)
             }
             _ => None,
         })
@@ -288,7 +327,7 @@ impl App {
                     self.active_tab = Tab::General;
                 }
                 self.refresh_env_and_saves();
-                self.status_message = Some((format!("Loaded {file_name} (.bak verified)"), false));
+                self.status_message = Some((format!("Loaded {file_name}"), false));
             }
             Err(err) => {
                 self.status_message = Some((err.clone(), true));
@@ -376,6 +415,9 @@ impl App {
                 self.refresh_env_and_saves();
                 self.status_message = Some(("Refreshed gsd1 save list".to_string(), false));
             }
+            Message::SavesSearchChanged(s) => {
+                self.saves_search = s;
+            }
             Message::SavesSortChanged(mode) => {
                 self.sort_mode = mode;
                 self.refresh_env_and_saves();
@@ -457,6 +499,85 @@ impl App {
                     }
                 }
             }
+            Message::OpenItemModal(target, title, category) => {
+                self.item_modal = Some(ItemModalState {
+                    target,
+                    title,
+                    category,
+                    search: String::new(),
+                });
+            }
+            Message::CloseItemModal => {
+                self.item_modal = None;
+                self.restore_modal = None;
+            }
+            Message::SetModalSearch(s) => {
+                if let Some(m) = self.item_modal.as_mut() {
+                    m.search = s;
+                }
+            }
+            Message::SetModalCategory(cat) => {
+                if let Some(m) = self.item_modal.as_mut() {
+                    m.category = cat;
+                }
+            }
+            Message::ApplyModalItem(target, item_id, default_data) => {
+                if let Some(doc) = self.doc.as_mut() {
+                    match target {
+                        ModalTarget::CombatantItem { pb_idx, slot } => {
+                            let (_, cur_soubi, _) = doc.player_base_item(pb_idx, slot);
+                            let next_soubi = if item_id <= 0 {
+                                0
+                            } else if cur_soubi == 0 {
+                                data::item_category(item_id).default_soubi()
+                            } else {
+                                cur_soubi
+                            };
+                            doc.set_player_base_item(
+                                pb_idx,
+                                slot,
+                                item_id,
+                                next_soubi,
+                                default_data,
+                            );
+                        }
+                        ModalTarget::PartyKeyItem { slot } => {
+                            doc.set_party_item(slot, item_id);
+                        }
+                        ModalTarget::WarehouseItem => {
+                            if item_id > 0 {
+                                let (norm, unapp) = doc.warehouse_entry(item_id as usize);
+                                doc.set_warehouse_entry(
+                                    item_id as usize,
+                                    (norm + 1).min(99),
+                                    unapp,
+                                );
+                            }
+                        }
+                        ModalTarget::WarehouseSwap { old_item_id } => {
+                            let (old_norm, old_unapp) = doc.warehouse_entry(old_item_id);
+                            if item_id <= 0 {
+                                doc.set_warehouse_entry(old_item_id, 0, 0);
+                            } else if item_id as usize != old_item_id {
+                                let (dst_norm, dst_unapp) = doc.warehouse_entry(item_id as usize);
+                                let move_norm = if old_norm == 0 && old_unapp == 0 {
+                                    1
+                                } else {
+                                    old_norm
+                                };
+                                doc.set_warehouse_entry(old_item_id, 0, 0);
+                                doc.set_warehouse_entry(
+                                    item_id as usize,
+                                    (dst_norm + move_norm).min(99),
+                                    (dst_unapp + old_unapp).min(99),
+                                );
+                            }
+                        }
+                    }
+                }
+                self.item_modal = None;
+            }
+
             Message::OpenRestoreModal(path) => match RestoreModalState::load(path) {
                 Ok(modal) => self.restore_modal = Some(modal),
                 Err(err) => self.notify("Backup Diff Unavailable", err, true),
@@ -525,6 +646,16 @@ impl App {
             Message::SetPartyMember(slot, cid) => {
                 if let Some(doc) = self.doc.as_mut() {
                     doc.set_party_member(slot, cid);
+                }
+            }
+            Message::JumpToCombatant(cid) => {
+                if let Some(doc) = self.doc.as_ref() {
+                    let len = doc.player_base_len();
+                    if let Some(idx) = (0..len).find(|&i| doc.player_base_chara_no(i) == cid) {
+                        self.selected_combatant = idx;
+                        self.combatant_search.clear();
+                        self.active_tab = Tab::Combatants;
+                    }
                 }
             }
             Message::SetPartyI64(key, val) => {
@@ -603,6 +734,12 @@ impl App {
                     doc.set_player_base_weapon_element(idx, elem_id);
                 }
             }
+            Message::SetCombatantRunePiece(idx, piece_idx, val) => {
+                if let Some(doc) = self.doc.as_mut() {
+                    let parsed = val.trim().parse::<i64>().unwrap_or(0);
+                    doc.set_player_base_rune_piece(idx, piece_idx, parsed);
+                }
+            }
             Message::SetCombatantRune(idx, rune_id) => {
                 if let Some(doc) = self.doc.as_mut() {
                     doc.set_player_base_rune(idx, rune_id);
@@ -622,6 +759,7 @@ impl App {
             }
             Message::WarehouseSearchChanged(s) => self.warehouse_search = s,
             Message::WarehouseCategoryChanged(c) => self.warehouse_category = c,
+            Message::WarehouseShowAllChanged(b) => self.warehouse_show_all = b,
             Message::SetWarehouseEntry(item_id, normal, unappraised) => {
                 if let Some(doc) = self.doc.as_mut() {
                     doc.set_warehouse_entry(item_id, normal, unappraised);
@@ -634,14 +772,28 @@ impl App {
                     doc.set_castle_level(lvl);
                 }
             }
-            Message::SetWindowSet(id) => {
+            Message::ToggleWindowSetBit(bit, val) => {
                 if let Some(doc) = self.doc.as_mut() {
-                    doc.set_window_set(id);
+                    let cur = doc.window_set();
+                    let next = if val { cur | (1 << bit) } else { cur & !(1 << bit) };
+                    doc.set_window_set(next);
                 }
             }
-            Message::SetSoundSet(id) => {
+            Message::UnlockAllWindowSets => {
                 if let Some(doc) = self.doc.as_mut() {
-                    doc.set_sound_set(id);
+                    doc.set_window_set(0x0F);
+                }
+            }
+            Message::ToggleSoundSetBit(bit, val) => {
+                if let Some(doc) = self.doc.as_mut() {
+                    let cur = doc.sound_set();
+                    let next = if val { cur | (1 << bit) } else { cur & !(1 << bit) };
+                    doc.set_sound_set(next);
+                }
+            }
+            Message::UnlockAllSoundSets => {
+                if let Some(doc) = self.doc.as_mut() {
+                    doc.set_sound_set(0x0F);
                 }
             }
             Message::ToggleOldBook(bit, val) => {
@@ -763,35 +915,122 @@ impl App {
     fn view(&self) -> Element<'_, Message> {
         let has_save = self.doc.is_some();
 
-        let mut nav_col = column![
-            column![
-                text("SOUL EATER")
-                    .font(theme::FONT_BOLD)
-                    .size(18)
-                    .color(theme::accent()),
-                text("Suikoden I Save Editor")
-                    .size(11)
-                    .color(theme::TEXT_MUTED),
-            ]
-            .spacing(2)
-            .padding([6, 8]),
-            horizontal_rule(1),
+        let status_badge = if let Some(doc) = &self.doc {
+            let mut label = doc.file_name.clone();
+            if doc.dirty {
+                label.push_str(" • Unsaved");
+            }
+            let badge_color = if doc.dirty {
+                theme::ACCENT_GOLD
+            } else {
+                theme::ACCENT_GREEN
+            };
+            container(text(label).size(12).color(badge_color))
+                .padding([5, 10])
+                .style(theme::badge_style(badge_color))
+        } else {
+            container(text("No file loaded").size(12).color(theme::TEXT_MUTED))
+                .padding([5, 10])
+                .style(theme::badge_style(theme::TEXT_MUTED))
+        };
+
+        let mut bar_row = row![
+            text("Soul Eater Save Editor")
+                .size(20)
+                .color(theme::accent()),
+            Space::with_width(Length::Fixed(12.0)),
+            status_badge,
+            Space::with_width(Length::Fill),
         ]
-        .spacing(6);
+        .spacing(8)
+        .align_y(Alignment::Center);
+
+        if let Some((msg, is_err)) = &self.status_message {
+            bar_row = bar_row.push(
+                container(
+                    text(msg)
+                        .size(12)
+                        .color(if *is_err {
+                            theme::ACCENT_RED
+                        } else {
+                            theme::TEXT_MUTED
+                        }),
+                )
+                .padding([0, 8]),
+            );
+        }
+
+        if self.active_tab != Tab::Saves {
+            let open_btn = button(
+                row![
+                    theme::icon(theme::icons::FOLDER_OPEN, 15.0),
+                    text("Open...").size(13),
+                ]
+                .spacing(6)
+                .align_y(Alignment::Center),
+            )
+            .padding([7, 14])
+            .style(theme::secondary_button_style)
+            .on_press(Message::OpenFile);
+
+            let mut save_btn = button(
+                row![
+                    theme::icon(theme::icons::SAVE, 15.0),
+                    text("Save").size(13),
+                ]
+                .spacing(6)
+                .align_y(Alignment::Center),
+            )
+            .padding([7, 14])
+            .style(if self.doc.as_ref().is_some_and(|d| d.dirty) {
+                theme::primary_button_style
+            } else {
+                theme::secondary_button_style
+            });
+
+            let mut save_as_btn = button(
+                row![
+                    theme::icon(theme::icons::SAVE_AS, 15.0),
+                    text("Save As...").size(13),
+                ]
+                .spacing(6)
+                .align_y(Alignment::Center),
+            )
+            .padding([7, 14])
+            .style(theme::secondary_button_style);
+
+            if has_save {
+                save_btn = save_btn.on_press(Message::Save);
+                save_as_btn = save_as_btn.on_press(Message::SaveAs);
+            }
+
+            bar_row = bar_row.push(open_btn).push(save_btn).push(save_as_btn);
+        }
+
+        let top_bar = container(bar_row)
+            .padding([10, 18])
+            .width(Length::Fill)
+            .style(theme::top_bar_style);
+
+        let mut nav_col = column![text("EDITORS").size(11).color(theme::TEXT_MUTED)].spacing(4);
 
         for tab in Tab::ALL {
+            if tab == Tab::Settings {
+                nav_col = nav_col
+                    .push(Space::with_height(Length::Fixed(10.0)))
+                    .push(horizontal_rule(1))
+                    .push(Space::with_height(Length::Fixed(10.0)))
+                    .push(text("TOOLS").size(11).color(theme::TEXT_MUTED));
+            }
             let disabled = tab.requires_save() && !has_save;
             let active = self.active_tab == tab;
             let btn = button(
-                text(tab.label())
-                    .size(13)
-                    .color(if active {
-                        theme::current_accent().button_text_color()
-                    } else if disabled {
-                        theme::TEXT_MUTED
-                    } else {
-                        theme::TEXT_PRIMARY
-                    }),
+                row![
+                    theme::icon(tab.icon_char(), 16.0),
+                    theme::active_text(tab.label(), 13.0, active),
+                ]
+                .spacing(8)
+                .align_y(Alignment::Center),
             )
             .width(Length::Fill)
             .padding([9, 12])
@@ -805,76 +1044,11 @@ impl App {
         }
 
         let sidebar = container(
-            column![
-                nav_col,
-                Space::with_height(Length::Fill),
-                horizontal_rule(1),
-                text(
-                    self.doc
-                        .as_ref()
-                        .map(|d| format!("File: {}", d.file_name))
-                        .unwrap_or_else(|| "No save loaded".to_string())
-                )
-                .size(11)
-                .color(theme::TEXT_MUTED),
-            ]
-            .spacing(10),
+            iced::widget::scrollable(nav_col.padding(12)).style(theme::scrollable_style),
         )
-        .width(Length::Fixed(210.0))
+        .width(Length::Fixed(235.0))
         .height(Length::Fill)
-        .padding(12)
         .style(theme::sidebar_style);
-
-        let top_bar = container(
-            row![
-                text(self.active_tab.label())
-                    .font(theme::FONT_BOLD)
-                    .size(14)
-                    .color(theme::TEXT_PRIMARY),
-                if self.doc.as_ref().is_some_and(|d| d.dirty) {
-                    text(" • Unsaved changes")
-                        .size(12)
-                        .color(theme::ACCENT_GOLD)
-                } else {
-                    text("").size(12)
-                },
-                Space::with_width(Length::Fill),
-                button(text("Open...").size(12).color(theme::TEXT_PRIMARY))
-                    .padding([6, 12])
-                    .style(theme::secondary_button_style)
-                    .on_press(Message::OpenFile),
-                if has_save {
-                    button(
-                        text("Save")
-                            .font(theme::FONT_BOLD)
-                            .size(12)
-                            .color(theme::current_accent().button_text_color()),
-                    )
-                    .padding([6, 14])
-                    .style(theme::primary_button_style)
-                    .on_press(Message::Save)
-                } else {
-                    button(text("Save").size(12).color(theme::TEXT_MUTED))
-                        .padding([6, 14])
-                        .style(theme::secondary_button_style)
-                },
-                if has_save {
-                    button(text("Save As...").size(12).color(theme::TEXT_PRIMARY))
-                        .padding([6, 12])
-                        .style(theme::secondary_button_style)
-                        .on_press(Message::SaveAs)
-                } else {
-                    button(text("Save As...").size(12).color(theme::TEXT_MUTED))
-                        .padding([6, 12])
-                        .style(theme::secondary_button_style)
-                },
-            ]
-            .spacing(8)
-            .align_y(Alignment::Center),
-        )
-        .width(Length::Fill)
-        .padding([10, 16])
-        .style(theme::footer_bar_style);
 
         let body: Element<'_, Message> = match self.active_tab {
             Tab::Saves => views::saves::view(
@@ -882,6 +1056,7 @@ impl App {
                 &self.saves,
                 &self.snapshots,
                 self.doc.as_ref().map(|d| &d.path),
+                &self.saves_search,
                 self.sort_mode,
                 &self.portraits,
                 self.selected_snapshot.as_ref(),
@@ -911,13 +1086,16 @@ impl App {
                 None => empty_placeholder(),
             },
             Tab::Inventory => match self.doc.as_ref() {
-                Some(doc) => {
-                    views::inventory::view(doc, &self.warehouse_search, self.warehouse_category)
-                }
+                Some(doc) => views::inventory::view(
+                    doc,
+                    &self.warehouse_search,
+                    self.warehouse_category,
+                    self.warehouse_show_all,
+                ),
                 None => empty_placeholder(),
             },
             Tab::Castle => match self.doc.as_ref() {
-                Some(doc) => views::castle::view(doc),
+                Some(doc) => views::castle::view(doc, &self.portraits),
                 None => empty_placeholder(),
             },
             Tab::Flags => match self.doc.as_ref() {
@@ -926,51 +1104,25 @@ impl App {
             },
         };
 
-        let status_bar = container(
-            row![
-                text(
-                    self.status_message
-                        .as_ref()
-                        .map(|(m, _)| m.as_str())
-                        .unwrap_or("Ready — .bak backups are created silently in backups/")
-                )
-                .size(12)
-                .color(
-                    self.status_message
-                        .as_ref()
-                        .filter(|(_, err)| *err)
-                        .map(|_| theme::ACCENT_RED)
-                        .unwrap_or(theme::TEXT_MUTED)
-                ),
-                Space::with_width(Length::Fill),
-                text("Ctrl+O Open • Ctrl+S Save • Ctrl+Shift+S Save As")
-                    .size(11)
-                    .color(theme::TEXT_MUTED),
-            ]
-            .align_y(Alignment::Center),
-        )
-        .width(Length::Fill)
-        .padding([7, 16])
-        .style(theme::footer_bar_style);
-
-        let main_area = column![
-            top_bar,
-            container(body)
-                .width(Length::Fill)
-                .height(Length::Fill)
-                .padding(16),
-            status_bar,
-        ]
-        .width(Length::Fill)
-        .height(Length::Fill);
-
-        let base_layout: Element<'_, Message> = row![sidebar, main_area]
+        let main_area = container(body)
             .width(Length::Fill)
             .height(Length::Fill)
-            .into();
+            .padding(20);
+
+        let base_layout: Element<'_, Message> = column![
+            top_bar,
+            row![sidebar, main_area]
+                .width(Length::Fill)
+                .height(Length::Fill),
+        ]
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .into();
 
         if let Some(modal) = self.notification_modal.as_ref() {
             stack![base_layout, views::notification_modal::view(modal)].into()
+        } else if let Some(modal) = self.item_modal.as_ref() {
+            stack![base_layout, views::item_modal::view(modal)].into()
         } else if let Some(modal) = self.restore_modal.as_ref() {
             stack![base_layout, views::restore_modal::view(modal)].into()
         } else {
@@ -990,4 +1142,75 @@ fn empty_placeholder<'a>() -> Element<'a, Message> {
     .center_x(Length::Fill)
     .center_y(Length::Fill)
     .into()
+}
+
+#[cfg(windows)]
+struct SingleInstanceGuard(*mut std::ffi::c_void);
+
+#[cfg(windows)]
+impl Drop for SingleInstanceGuard {
+    fn drop(&mut self) {
+        if !self.0.is_null() {
+            #[link(name = "kernel32")]
+            extern "system" {
+                fn CloseHandle(hObject: *mut std::ffi::c_void) -> i32;
+            }
+            unsafe {
+                CloseHandle(self.0);
+            }
+        }
+    }
+}
+
+#[cfg(windows)]
+fn acquire_single_instance() -> Option<SingleInstanceGuard> {
+    use std::ffi::c_void;
+
+    const ERROR_ALREADY_EXISTS: u32 = 183;
+    const SW_RESTORE: i32 = 9;
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn CreateMutexW(
+            lpMutexAttributes: *mut c_void,
+            bInitialOwner: i32,
+            lpName: *const u16,
+        ) -> *mut c_void;
+        fn GetLastError() -> u32;
+        fn CloseHandle(hObject: *mut c_void) -> i32;
+    }
+
+    #[link(name = "user32")]
+    extern "system" {
+        fn FindWindowW(lpClassName: *const u16, lpWindowName: *const u16) -> *mut c_void;
+        fn IsIconic(hWnd: *mut c_void) -> i32;
+        fn ShowWindow(hWnd: *mut c_void, nCmdShow: i32) -> i32;
+        fn SetForegroundWindow(hWnd: *mut c_void) -> i32;
+    }
+
+    let mutex_name: Vec<u16> = "Local\\SoulEater_SingleInstance_Mutex\0"
+        .encode_utf16()
+        .collect();
+    let title_w: Vec<u16> = "SoulEater — Suikoden I Save Editor\0"
+        .encode_utf16()
+        .collect();
+
+    unsafe {
+        let handle = CreateMutexW(std::ptr::null_mut(), 0, mutex_name.as_ptr());
+        if handle.is_null() {
+            return Some(SingleInstanceGuard(std::ptr::null_mut()));
+        }
+        if GetLastError() == ERROR_ALREADY_EXISTS {
+            CloseHandle(handle);
+            let hwnd = FindWindowW(std::ptr::null(), title_w.as_ptr());
+            if !hwnd.is_null() {
+                if IsIconic(hwnd) != 0 {
+                    ShowWindow(hwnd, SW_RESTORE);
+                }
+                SetForegroundWindow(hwnd);
+            }
+            return None;
+        }
+        Some(SingleInstanceGuard(handle))
+    }
 }

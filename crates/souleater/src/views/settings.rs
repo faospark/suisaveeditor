@@ -1,5 +1,5 @@
 use iced::widget::{
-    button, column, container, horizontal_rule, row, scrollable, text, text_input, Space,
+    button, column, container, row, scrollable, text, text_input, Space,
 };
 use iced::{Alignment, Element, Length};
 
@@ -146,7 +146,6 @@ pub fn view<'a>(
                 .font(theme::FONT_BOLD)
                 .size(20)
                 .color(theme::TEXT_PRIMARY),
-            horizontal_rule(1),
             path_card,
             theme_card,
         ]

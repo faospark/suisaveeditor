@@ -117,7 +117,7 @@ impl SaveDocument {
     }
 
     pub fn set_potch(&mut self, value: i64) {
-        self.set_i64(Some("party_data"), "mochi_kin", value.clamp(0, 999_999));
+        self.set_i64(Some("party_data"), "mochi_kin", value.clamp(0, 99_999_999));
     }
 
     pub fn play_time_secs(&self) -> i64 {
@@ -250,7 +250,12 @@ impl SaveDocument {
             .and_then(|v| v.as_array())
             .map(|arr| {
                 arr.iter()
-                    .filter(|v| RecruitStatus::from_flag(v.as_i64().unwrap_or(0)).is_recruited())
+                    .enumerate()
+                    .filter(|(idx, v)| {
+                        *idx != 108
+                            && *idx != 109
+                            && RecruitStatus::from_flag(v.as_i64().unwrap_or(0)).is_recruited()
+                    })
                     .count()
             })
             .unwrap_or(0)
@@ -402,7 +407,42 @@ impl SaveDocument {
             .and_then(|v| v.as_array_mut())
             .and_then(|a| a.get_mut(0))
         {
-            *elem = Value::Number(elem_id.clamp(0, 6).into());
+            *elem = Value::Number(elem_id.clamp(0, 5).into());
+            self.dirty = true;
+        }
+    }
+
+    pub fn player_base_rune_piece(&self, idx: usize, piece_idx: usize) -> i64 {
+        if !(1..=5).contains(&piece_idx) {
+            return 0;
+        }
+        self.data
+            .get("player_base")
+            .and_then(|v| v.as_array())
+            .and_then(|a| a.get(idx))
+            .and_then(|o| o.get("buki_data"))
+            .and_then(|b| b.get("monsyo"))
+            .and_then(|v| v.as_array())
+            .and_then(|a| a.get(piece_idx))
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0)
+    }
+
+    pub fn set_player_base_rune_piece(&mut self, idx: usize, piece_idx: usize, count: i64) {
+        if !(1..=5).contains(&piece_idx) {
+            return;
+        }
+        if let Some(elem) = self
+            .data
+            .get_mut("player_base")
+            .and_then(|v| v.as_array_mut())
+            .and_then(|a| a.get_mut(idx))
+            .and_then(|o| o.get_mut("buki_data"))
+            .and_then(|b| b.get_mut("monsyo"))
+            .and_then(|v| v.as_array_mut())
+            .and_then(|a| a.get_mut(piece_idx))
+        {
+            *elem = Value::Number(count.clamp(0, 99).into());
             self.dirty = true;
         }
     }
@@ -465,7 +505,7 @@ impl SaveDocument {
             if let Some(items) = pb.get_mut("item").and_then(|v| v.as_array_mut()) {
                 if let Some(obj) = items.get_mut(slot).and_then(|v| v.as_object_mut()) {
                     obj.insert("item_id".to_string(), Value::Number(item_id.max(0).into()));
-                    obj.insert("soubi".to_string(), Value::Number(soubi.clamp(0, 4).into()));
+                    obj.insert("soubi".to_string(), Value::Number(soubi.clamp(0, 255).into()));
                     obj.insert("data".to_string(), Value::Number(data.max(0).into()));
                 }
                 let count = items

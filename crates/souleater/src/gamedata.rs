@@ -72,6 +72,42 @@ const PORTRAITS_ATLAS_WEBP: &[u8] = include_bytes!("../assets/portraits_atlas.we
 const PORTRAIT_TILE_SIZE: u32 = 96;
 const PORTRAIT_ATLAS_COLS: u32 = 16;
 
+/// Exact `Ws_face_c.FACE_ID_CONVERT_TABLE` from Suikoden I HD Remaster (`GSD1`),
+/// mapping `CHARACTER_ID` (`0..169`) -> `fp_gsd1_XXX` portrait index (`-1` = none).
+#[rustfmt::skip]
+const FACE_ID_CONVERT_TABLE: [i16; 170] = [
+    40, 49, 62, 71, 75, 90, 95, 101, 105, 107,
+    108, 41, 44, 45, 48, 50, 53, 56, 57, 58,
+    60, 65, 69, 72, 5, 79, 83, 2, 87, 91,
+    98, 106, 111, 113, 4, 114, 115, 116, 117, 68,
+    73, 80, 63, 76, 3, 74, 23, 100, 43, 64,
+    7, 82, 89, 77, 103, 55, 81, 9, 20, 66,
+    8, 93, 110, 67, 52, 59, 54, 47, 97, 88,
+    84, 86, 92, 46, 51, 109, 85, 0, 1, 6,
+    61, 78, 10, 11, 12, 13, 14, 15, 16, 17,
+    18, 70, 104, 19, 21, 102, 22, 24, 25, 26,
+    27, 42, 99, 28, 29, 30, 31, 96, 112, 94,
+    36, 119, 120, 121, 122, 38, -1, 123, 124, -1,
+    -1, 125, -1, 126, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, 125,
+    127, 39, -1, -1, -1, -1, -1, -1, -1, -1,
+    128, -1, -1, -1, -1, -1, -1, 129, -1, -1,
+    -1, -1, -1, -1, -1, 32, 33, 34, 35, 37,
+];
+
+pub fn face_id_for_character(char_id: i64) -> Option<i64> {
+    if char_id < 0 {
+        return None;
+    }
+    let idx = char_id as usize;
+    let mapped = *FACE_ID_CONVERT_TABLE.get(idx)?;
+    if mapped >= 0 {
+        Some(mapped as i64)
+    } else {
+        None
+    }
+}
+
 impl PortraitCache {
     pub fn load() -> Self {
         let mut handles = HashMap::new();
@@ -108,7 +144,8 @@ impl PortraitCache {
         Self { handles }
     }
 
-    pub fn get(&self, id: i64) -> Option<image::Handle> {
-        self.handles.get(&id).cloned()
+    pub fn get(&self, char_id: i64) -> Option<image::Handle> {
+        let face_id = face_id_for_character(char_id)?;
+        self.handles.get(&face_id).cloned()
     }
 }

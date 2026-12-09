@@ -3,6 +3,7 @@ pub mod combatants;
 pub mod flags;
 pub mod general;
 pub mod inventory;
+pub mod item_modal;
 pub mod notification_modal;
 pub mod restore_modal;
 pub mod saves;
@@ -48,5 +49,19 @@ impl Tab {
 
     pub fn requires_save(self) -> bool {
         !matches!(self, Tab::Saves | Tab::Settings)
+    }
+
+    pub fn icon_char(self) -> char {
+        use suisave_core::theme::icons;
+        match self {
+            Tab::Saves => icons::FOLDER_OPEN,
+            Tab::General => icons::PERSON,
+            Tab::Stars => icons::GROUPS,
+            Tab::Combatants => icons::SWORDS,
+            Tab::Inventory => icons::INVENTORY_2,
+            Tab::Castle => icons::CASTLE,
+            Tab::Flags => icons::SCIENCE,
+            Tab::Settings => icons::SETTINGS,
+        }
     }
 }

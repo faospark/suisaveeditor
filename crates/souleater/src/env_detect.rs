@@ -426,7 +426,12 @@ fn summarize_save_file(path: &Path, file_name: &str) -> Option<SaveSlotSummary> 
         .and_then(|v| v.as_array())
         .map(|arr| {
             arr.iter()
-                .filter(|v| RecruitStatus::from_flag(v.as_i64().unwrap_or(0)).is_recruited())
+                .enumerate()
+                .filter(|(idx, v)| {
+                    *idx != 108
+                        && *idx != 109
+                        && RecruitStatus::from_flag(v.as_i64().unwrap_or(0)).is_recruited()
+                })
                 .count()
         })
         .unwrap_or(0);

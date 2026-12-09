@@ -1,15 +1,15 @@
 use iced::widget::{
-    button, column, container, horizontal_rule, image, pick_list, row, scrollable, text,
-    text_input, Space,
+    button, column, container, image, pick_list, row, scrollable, text, text_input, Space,
 };
 use iced::{Alignment, Element, Length};
 
 use crate::data::{
-    all_item_options, character_name, find_option, NamedOption, RUNE_OPTIONS, SOUBI_SLOTS,
-    WEAPON_ELEMENTS,
+    character_name, find_option, item_category, item_name, ItemCategory, NamedOption,
+    RUNE_OPTIONS, SOUBI_SLOTS, WEAPON_ELEMENTS,
 };
 use crate::gamedata::{PortraitCache, STAT_LABELS};
 use crate::save_file::SaveDocument;
+use crate::views::item_modal::ModalTarget;
 use crate::Message;
 use suisave_core::theme;
 
@@ -46,8 +46,8 @@ pub fn view<'a>(
             container(text(format!("{chara_no}")).size(10).color(theme::TEXT_MUTED))
                 .width(Length::Fixed(32.0))
                 .height(Length::Fixed(32.0))
-                .center_x(Length::Fill)
-                .center_y(Length::Fill)
+                .center_x(Length::Fixed(32.0))
+                .center_y(Length::Fixed(32.0))
                 .style(theme::badge_style(theme::border_subtle()))
                 .into()
         };
@@ -128,8 +128,8 @@ pub fn view<'a>(
             container(text(format!("{chara_no}")).size(14).color(theme::TEXT_MUTED))
                 .width(Length::Fixed(64.0))
                 .height(Length::Fixed(64.0))
-                .center_x(Length::Fill)
-                .center_y(Length::Fill)
+                .center_x(Length::Fixed(64.0))
+                .center_y(Length::Fixed(64.0))
                 .style(theme::badge_style(theme::border_subtle()))
                 .into()
         };
@@ -173,7 +173,7 @@ pub fn view<'a>(
                 text("Vitals & Level")
                     .font(theme::FONT_BOLD)
                     .size(15)
-                    .color(theme::TEXT_PRIMARY),
+                    .color(theme::ACCENT_GOLD),
                 row![
                     labeled_input("Level", &level.to_string(), move |v| {
                         Message::SetCombatantI64(idx, "level", v)
@@ -224,7 +224,7 @@ pub fn view<'a>(
                 text("Attributes & Magic Points")
                     .font(theme::FONT_BOLD)
                     .size(15)
-                    .color(theme::TEXT_PRIMARY),
+                    .color(theme::ACCENT_GOLD),
                 stats_row,
                 mp_row,
             ]
@@ -236,18 +236,29 @@ pub fn view<'a>(
 
         let rune_sel = find_option(RUNE_OPTIONS, rune_id);
         let elem_sel = find_option(WEAPON_ELEMENTS, w_elem);
+        let piece_labels = ["Fire", "Water", "Wind", "Lightning", "Earth"];
+        let mut pieces_row = row![].spacing(8);
+        for p_idx in 1..=5 {
+            let count = doc.player_base_rune_piece(idx, p_idx);
+            pieces_row = pieces_row.push(labeled_input(
+                piece_labels[p_idx - 1],
+                &count.to_string(),
+                move |v| Message::SetCombatantRunePiece(idx, p_idx, v),
+            ));
+        }
+
         let weapon_card = container(
             column![
-                text("Weapon & Rune")
+                text("Weapon, Rune & Rune Pieces")
                     .font(theme::FONT_BOLD)
                     .size(15)
-                    .color(theme::TEXT_PRIMARY),
+                    .color(theme::ACCENT_GOLD),
                 row![
                     labeled_input("Weapon Lv (1-16)", &w_lvl.to_string(), move |v| {
                         Message::SetCombatantWeaponLevel(idx, v)
                     }),
                     column![
-                        text("Weapon Element").size(12).color(theme::TEXT_MUTED),
+                        text("Active Element (monsyo[0])").size(12).color(theme::TEXT_MUTED),
                         pick_list(WEAPON_ELEMENTS, Some(elem_sel), move |opt: NamedOption| {
                             Message::SetCombatantWeaponElement(idx, opt.id)
                         })
@@ -274,6 +285,10 @@ pub fn view<'a>(
                     .width(Length::FillPortion(1)),
                 ]
                 .spacing(10),
+                text("Attached Rune Pieces (buki_data.monsyo[1..5])")
+                    .size(12)
+                    .color(theme::TEXT_MUTED),
+                pieces_row,
             ]
             .spacing(10),
         )
@@ -281,54 +296,134 @@ pub fn view<'a>(
         .padding(14)
         .style(theme::card_style);
 
-        let all_items = all_item_options();
         let mut items_col = column![
-            text("Personal Inventory (9 Slots, auto-syncs item_kazu)")
-                .font(theme::FONT_BOLD)
-                .size(15)
-                .color(theme::TEXT_PRIMARY),
+            row![
+                text("Equipment & Personal Inventory (9 Slots)")
+                    .font(theme::FONT_BOLD)
+                    .size(15)
+                    .color(theme::ACCENT_GOLD),
+                Space::with_width(Length::Fill),
+                text("Auto-syncs item_kazu • S1 uses soubi slot tags")
+                    .size(11)
+                    .color(theme::TEXT_MUTED),
+            ]
+            .align_y(Alignment::Center),
         ]
         .spacing(8);
 
         for slot in 0..9 {
             let (item_id, soubi, data_val) = doc.player_base_item(idx, slot);
-            let item_sel = find_option(&all_items, item_id);
+            let is_empty = item_id <= 0;
+            let cat = item_category(item_id);
+            let cat_color = if is_empty {
+                theme::TEXT_MUTED
+            } else {
+                cat.color()
+            };
+            let badge_txt = if is_empty { "EMPTY" } else { cat.short_badge() };
+            let i_name = if is_empty {
+                "Empty Slot".to_string()
+            } else {
+                format!("#{:03} {}", item_id, item_name(item_id))
+            };
             let soubi_sel = find_option(SOUBI_SLOTS, soubi);
+            let target = ModalTarget::CombatantItem { pb_idx: idx, slot };
+            let modal_title = format!("{name} — Personal Slot #{}", slot + 1);
+            let default_cat = if is_empty {
+                Some(ItemCategory::Consumable)
+            } else {
+                Some(cat)
+            };
 
-            items_col = items_col.push(
-                row![
-                    text(format!("#{}", slot + 1))
-                        .size(12)
-                        .color(theme::TEXT_MUTED)
-                        .width(Length::Fixed(24.0)),
-                    pick_list(all_items.clone(), Some(item_sel), move |opt: NamedOption| {
-                        Message::SetCombatantItem(idx, slot, opt.id, soubi, data_val)
-                    })
-                    .width(Length::FillPortion(3))
-                    .padding([5, 8])
-                    .text_size(12)
-                    .style(theme::pick_list_style)
-                    .menu_style(theme::pick_list_menu_style),
+            let is_equipped = !is_empty && soubi > 0 && soubi != 255;
+
+            let mut item_row = row![
+                text(format!("#{}", slot + 1))
+                    .size(12)
+                    .color(theme::ACCENT_GOLD)
+                    .width(Length::Fixed(26.0)),
+                container(text(badge_txt).size(10).color(cat_color))
+                    .padding([2, 7])
+                    .style(theme::badge_style(cat_color)),
+            ]
+            .spacing(8)
+            .align_y(Alignment::Center);
+
+            if is_equipped {
+                item_row = item_row.push(
+                    container(text("★ EQP").size(10).color(theme::ACCENT_GOLD))
+                        .padding([2, 6])
+                        .style(theme::badge_style(theme::ACCENT_GOLD)),
+                );
+            }
+
+            item_row = item_row
+                .push(
+                    text(i_name)
+                        .size(13)
+                        .color(if is_empty {
+                            theme::TEXT_MUTED
+                        } else {
+                            theme::TEXT_PRIMARY
+                        })
+                        .width(Length::Fill),
+                )
+                .push(
                     pick_list(SOUBI_SLOTS, Some(soubi_sel), move |opt: NamedOption| {
                         Message::SetCombatantItem(idx, slot, item_id, opt.id, data_val)
                     })
-                    .width(Length::FillPortion(2))
+                    .width(Length::Fixed(148.0))
                     .padding([5, 8])
-                    .text_size(12)
+                    .text_size(11)
                     .style(theme::pick_list_style)
                     .menu_style(theme::pick_list_menu_style),
-                    text_input("Qty", &data_val.to_string())
+                )
+                .push(text("Qty:").size(11).color(theme::TEXT_MUTED))
+                .push(
+                    text_input("0", &data_val.to_string())
                         .on_input(move |v| {
                             let parsed = v.trim().parse::<i64>().unwrap_or(0);
                             Message::SetCombatantItem(idx, slot, item_id, soubi, parsed)
                         })
-                        .width(Length::Fixed(64.0))
-                        .padding([5, 8])
+                        .width(Length::Fixed(52.0))
+                        .padding([5, 6])
                         .size(12)
                         .style(theme::input_style),
-                ]
-                .spacing(8)
-                .align_y(Alignment::Center),
+                )
+                .push(
+                    button(
+                        text(if is_empty { "+ Select Item" } else { "Change..." })
+                            .size(11)
+                            .color(if is_empty {
+                                theme::current_accent().button_text_color()
+                            } else {
+                                theme::TEXT_PRIMARY
+                            }),
+                    )
+                    .padding([5, 10])
+                    .style(if is_empty {
+                        theme::primary_button_style
+                    } else {
+                        theme::secondary_button_style
+                    })
+                    .on_press(Message::OpenItemModal(target, modal_title, default_cat)),
+                )
+                .push(
+                    button(text("Clear").size(11).color(theme::TEXT_PRIMARY))
+                        .padding([5, 9])
+                        .style(theme::secondary_button_style)
+                        .on_press(Message::ApplyModalItem(target, 0, 0)),
+                );
+
+            items_col = items_col.push(
+                container(item_row)
+                    .padding([7, 10])
+                    .width(Length::Fill)
+                    .style(if is_empty {
+                        theme::empty_slot_card_style
+                    } else {
+                        theme::card_style
+                    }),
             );
         }
 
@@ -361,7 +456,6 @@ pub fn view<'a>(
             .font(theme::FONT_BOLD)
             .size(20)
             .color(theme::TEXT_PRIMARY),
-        horizontal_rule(1),
         row![left_pane, right_pane].spacing(12).height(Length::Fill),
     ]
     .spacing(10)
