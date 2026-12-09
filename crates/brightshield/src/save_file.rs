@@ -117,6 +117,33 @@ impl SaveDocument {
         }
     }
 
+    pub fn get_event_time_slot(&self, row: usize, col: usize) -> i64 {
+        self.data
+            .get("game_data")
+            .and_then(|g| g.get("event_time"))
+            .and_then(|v| v.as_array())
+            .and_then(|rows| rows.get(row))
+            .and_then(|v| v.as_array())
+            .and_then(|cols| cols.get(col))
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0)
+    }
+
+    pub fn set_event_time_slot(&mut self, row: usize, col: usize, value: i64) {
+        if let Some(Value::Array(rows)) = self
+            .data
+            .get_mut("game_data")
+            .and_then(|g| g.get_mut("event_time"))
+        {
+            if let Some(Value::Array(cols)) = rows.get_mut(row) {
+                if let Some(slot) = cols.get_mut(col) {
+                    *slot = Value::Number(value.into());
+                    self.dirty = true;
+                }
+            }
+        }
+    }
+
     pub fn active_party(&self) -> Vec<i64> {
         self.data
             .get("party_data")

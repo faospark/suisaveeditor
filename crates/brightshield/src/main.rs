@@ -216,6 +216,8 @@ pub enum Message {
     SetArrayIntField(Option<&'static str>, &'static str, usize, String),
     ToggleEventFlagBit(usize, u8, bool),
     ToggleArrayFlagBit(Option<&'static str>, &'static str, usize, u8, bool),
+    SetEventTimerPaused(bool),
+    SetEventTimerPart(usize, String),
     // Recruitment
     SetRecruitSearch(String),
     SetRecruitFilter(RecruitFilter),
@@ -528,6 +530,23 @@ impl App {
             Message::ToggleArrayFlagBit(section, key, index, mask, enabled) => {
                 if let Some(doc) = self.doc.as_mut() {
                     doc.toggle_array_flag_bit(section, key, index, mask, enabled);
+                }
+            }
+            Message::SetEventTimerPaused(paused) => {
+                if let Some(doc) = self.doc.as_mut() {
+                    doc.set_event_time_slot(15, 0, if paused { 1 } else { 0 });
+                }
+            }
+            Message::SetEventTimerPart(part, raw) => {
+                if let Some(doc) = self.doc.as_mut() {
+                    if let Some(parsed) = parse_int_or_empty(&raw) {
+                        match part {
+                            0 => doc.set_event_time_slot(17, 1, parsed.clamp(0, 999)),
+                            1 => doc.set_event_time_slot(16, 1, parsed.clamp(0, 59)),
+                            2 => doc.set_event_time_slot(15, 1, parsed.clamp(0, 59)),
+                            _ => {}
+                        }
+                    }
                 }
             }
             // Recruitment

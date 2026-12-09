@@ -21,6 +21,8 @@ All notable changes to the Suikoden I & II HD Remaster Save Editors.
 
 ### Added
 
+- **Clive Quest Event Timer (`game_data.event_time[15..17]`)**:
+  - Added an **Event Timer Offset** editor inside the **Clive Quest Milestones** card in the **General** tab with a **Paused** toggle (`event_time[15][0]`) and Hours / Minutes / Seconds offset inputs (`event_time[17][1]`, `event_time[16][1]`, `event_time[15][1]`).
 - **Tetsu's Bath House Decor & Cutscene Presets (`furo_item` / `furo_info`)**:
   - Added a **Bath Decor Preset** selector and **Clear All Slots** action to **Tetsu's Castle Bath House** card in the **Castle** tab covering all 8 **Decor** ornament/painting setups (**Haunted / Cursed Bath**, **Haunted Graffiti Bath**, **Giant Tentacle Bath**, **Knight vs. Goddess Statues**, **Floating Flower Petals**, **Peeing Boy Fountain** on Slot 6, **Dragon / Mist Bath**, and **Magic Lamp / Genie Bath**) plus the **Long Chan-Chan & Wakaba** `6× Chinese Dish` cutscene setup, preserving wall paintings in Slots 2 & 5 for presets that do not require paintings.
   - Added an **Active Bath Style (`furo_info[0] & 0x07`)** selector (`Metal Barrel`, `Wood`, `Marble`, `Jungle`, and `Open Air Bath`) in Tetsu's status bar and zeroed `use_cnt` when clearing empty bath slots.

@@ -718,6 +718,40 @@ fn view_clive_quest_card<'a>(
         col = col.push(r);
     }
 
+    let timer_paused = doc.get_event_time_slot(15, 0) != 0;
+    let timer_hours = doc.get_event_time_slot(17, 1);
+    let timer_minutes = doc.get_event_time_slot(16, 1);
+    let timer_seconds = doc.get_event_time_slot(15, 1);
+
+    col = col.push(
+        column![
+            row![
+                column![
+                    text("Event Timer Offset (event_time[15..17])")
+                        .size(13)
+                        .color(theme::TEXT_PRIMARY),
+                    text("Subtracted from Play Time by the game to compute Clive's timer.")
+                        .size(11)
+                        .color(theme::TEXT_MUTED),
+                ]
+                .spacing(2)
+                .width(Length::Fill),
+                checkbox("Paused", timer_paused)
+                    .on_toggle(Message::SetEventTimerPaused)
+                    .text_size(13),
+                text("H:").size(13).color(theme::TEXT_MUTED),
+                compact_int_input("0", timer_hours, |v| Message::SetEventTimerPart(0, v)),
+                text("M:").size(13).color(theme::TEXT_MUTED),
+                compact_int_input("0", timer_minutes, |v| Message::SetEventTimerPart(1, v)),
+                text("S:").size(13).color(theme::TEXT_MUTED),
+                compact_int_input("0", timer_seconds, |v| Message::SetEventTimerPart(2, v)),
+            ]
+            .spacing(8)
+            .align_y(Alignment::Center),
+        ]
+        .padding([6, 0]),
+    );
+
     container(col)
         .padding(16)
         .width(Length::Fill)
