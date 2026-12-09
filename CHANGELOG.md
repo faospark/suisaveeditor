@@ -2,6 +2,26 @@
 
 All notable changes to the Suikoden I & II HD Remaster Save Editors.
 
+## [2.1.2 / SoulEater 0.2.0] - Dec 9, 2026 (Native Desktop — Suikoden I & II)
+
+### Added
+
+- **Soul Eater — Multi-Language Support (9 Languages)**:
+  - Added a persisted **Language** selector in **Settings** (`English`, `日本語`, `Deutsch`, `Español`, `Français`, `Italiano`, `简体中文`, `繁體中文`, and `Bahasa Indonesia`) matching BrightShield's 3×3 grid.
+  - Embedded official *Suikoden I HD Remaster* localization tables (`text_gsd1_<lang>`) for all 110 characters, 179 items/equipment/antiques, and 33 runes, alongside localized sidebar, top bar, saves browser, inventory, item modal, castle HQ, flags, and settings labels.
+- **Soul Eater — BrightShield-Parity Settings & Castle HQ Collectible Locations**:
+  - Upgraded **Settings** with BrightShield's **Base Background** / **Theme Accent Color** swatch grids, **Game & Mod Environment** status cards (`BepInEx`, `SuikodenFix`, `Decrypted Saves Folder (gsd1)`, and inline `EditSave` toggle), and **Application Info** card.
+  - Added exact in-game locations for every Castle HQ collectible (**Window Sets**, **Sound Sets**, **Old Books Vol. 1–8**, and **Ivanov's 7 Paints**) and noted that default Window/Sound styles are built-in.
+
+### Improved & Fixed
+
+- **Bright Shield & Soul Eater Localization Coverage**:
+  - Localized remaining view headers, section titles, filter buttons, search placeholders, and recruitment status dropdowns across **Recruits**, **Combatants**, **Castle**, **Cooking**, **Investigations**, **Experimental**, and **Data Values**.
+  - Renamed Soul Eater's `108 Stars` sidebar tab to **Recruits** for consistency with Bright Shield.
+- **Soul Eater Scrollbar & Paint Bit Order**:
+  - Fixed Soul Eater's scrollbar placement by removing outer container padding around scrollable panes so scrollbars sit flush on the right edge without overlapping buttons.
+  - Corrected Ivanov's Mural paint bit order to match `D_wall_c.check_enogu` (`Red`, `Blue`, `Yellow`, `Green`, `White`, `Black`, `Pink`).
+
 ## [SoulEater 0.1.0] - Dec 9, 2026 (Native Desktop — Suikoden I)
 
 ### Added
@@ -16,9 +36,6 @@ All notable changes to the Suikoden I & II HD Remaster Save Editors.
 - **Key Items, Rock's Warehouse, Castle HQ & Event Flags**:
   - Added **Key Items & Rock's Warehouse** tab with 8 Party Key Item slots, verified Suikoden I item IDs (`27..79`), `Change...` item swapping, **+ Add Item**, **Show Empty** filter, and a 20-page / 120-slot capacity counter.
   - Added **Castle HQ** tab with character portraits for **Sansuke** (grouped Bathhouse & Castle Level + `furo` decor), **Window** (4 collectible Window Sets), **Melodye** (4 collectible Sound Sets), **Hugo** (8 Old Books), and **Ivanov** (Mural & Paints), plus a raw `tmpEventFlagS` byte/bit inspector.
-- **Multi-Language Support (9 Languages)**:
-  - Added a persisted **Language** selector in **Settings** (`English`, `日本語`, `Deutsch`, `Español`, `Français`, `Italiano`, `简体中文`, `繁體中文`, and `Bahasa Indonesia`) matching BrightShield's 3×3 grid.
-  - Embedded official *Suikoden I HD Remaster* localization tables (`text_gsd1_<lang>`) for all 110 characters, 179 items/equipment/antiques, and 33 runes, alongside localized sidebar, top bar, saves browser, inventory, item modal, and settings labels.
 
 ## [2.1.1] - Dec 3, 2026 (Native Desktop)
 

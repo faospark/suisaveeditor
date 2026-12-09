@@ -1,6 +1,6 @@
 [package]
 name = "brightshield"
-version = "2.1.1"
+version = "2.1.2"
 edition = "2021"
 description = "Bright Shield Save Editor — Native Rust (iced) save editor for Suikoden II HD Remaster"
 

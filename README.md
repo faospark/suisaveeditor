@@ -2,8 +2,8 @@
 
 Native Rust desktop save editors and legacy web editor for **Suikoden I & II HD Remaster**, featuring full recruitment, inventory, castle customization, and story flag manipulation.
 
-**🦀 Bright Shield Save Editor — Suikoden II (`v2.1.1` — Native Rust Desktop):** `BrightShield.exe` (`crates/brightshield`) — pure native GUI (`iced`), zero WebView overhead  
-**🗡️ Soul Eater Save Editor — Suikoden I (`v0.1.0` — Native Rust Desktop):** `SoulEater.exe` (`crates/souleater`) — pure native GUI (`iced`) for `gsd1` saves  
+**🦀 Bright Shield Save Editor — Suikoden II (`v2.1.2` — Native Rust Desktop):** `BrightShield.exe` (`crates/brightshield`) — pure native GUI (`iced`), zero WebView overhead  
+**🗡️ Soul Eater Save Editor — Suikoden I (`v0.2.0` — Native Rust Desktop):** `SoulEater.exe` (`crates/souleater`) — pure native GUI (`iced`) for `gsd1` saves  
 **🌐 Web Edition — Suikoden II (`v1.4.14` — Legacy):** [https://faospark.github.io/suisaveeditor/](https://faospark.github.io/suisaveeditor/) (direct editor at `editor.html`)  
 **📦 Repository & Releases:** [https://github.com/faospark/suisaveeditor](https://github.com/faospark/suisaveeditor)  
 **💬 Community & Mods:** [Moogles and Mods Discord](https://discord.gg/bSnpVBV)
@@ -54,8 +54,8 @@ Native Rust desktop save editors and legacy web editor for **Suikoden I & II HD 
 - **Castle Facilities**: Tenkou's Window Sets, Connell's Sound Sets, Suggestion Box (Meyasubako), Bath Items, Room Decor, Greenhill Castle Aliases, Food Menus, and Guardian Deity customizer.
 
 ### ⚡ Editions & Soul Eater (Suikoden I)
-- **Bright Shield Save Editor — Suikoden II (`v2.1.1` — Primary / Active)**: Pure native Rust (`iced`) Windows executable (`BrightShield.exe`) with auto-scanned `gsd2` **Saves** home tab, immutable `backups\*.bak` + **Restore Diff Modal** + full `.zip` snapshots, **9 Languages**, **6 Base Themes** & 6 Accent Themes, **Tessai's Hammers**, and **Tetsu's Bath House Decor & Cutscene Presets**.
-- **Soul Eater Save Editor — Suikoden I (`v0.1.0` — Primary / Active)**: Pure native Rust (`iced`) Windows executable (`SoulEater.exe`) for `gsd1` decrypted saves with embedded S1 portrait atlas (`Ws_face_c.FACE_ID_CONVERT_TABLE` mapping), clickable party portraits jumping to **Combatants**, **108 Stars** grid (with Ted & Odessa marked **Ally**), **Weapon Rune Pieces** (`buki_data.monsyo[1..5]`), **★ EQP** personal item slots, **Rock's Warehouse** (20-page / 120-slot counter + item modal), **Castle HQ** (Sansuke's Bathhouse/Castle Lv, Window & Sound Sets, Hugo's Old Books, Ivanov's Mural), `tmpEventFlagS` byte/bit editor, and single-instance lock.
+- **Bright Shield Save Editor — Suikoden II (`v2.1.2` — Primary / Active)**: Pure native Rust (`iced`) Windows executable (`BrightShield.exe`) with auto-scanned `gsd2` **Saves** home tab, immutable `backups\*.bak` + **Restore Diff Modal** + full `.zip` snapshots, **9 Languages**, **6 Base Themes** & 6 Accent Themes, **Tessai's Hammers**, and **Tetsu's Bath House Decor & Cutscene Presets**.
+- **Soul Eater Save Editor — Suikoden I (`v0.2.0` — Primary / Active)**: Pure native Rust (`iced`) Windows executable (`SoulEater.exe`) for `gsd1` decrypted saves with embedded S1 portrait atlas (`Ws_face_c.FACE_ID_CONVERT_TABLE` mapping), **9 Languages** (with official `text_gsd1_<lang>` character, item, and rune names), clickable party portraits jumping to **Combatants**, **Recruits (108 Stars)** grid (with Ted & Odessa marked **Ally**), **Weapon Rune Pieces** (`buki_data.monsyo[1..5]`), **★ EQP** personal item slots, **Rock's Warehouse** (20-page / 120-slot counter + item modal), **Castle HQ** (Sansuke's Bathhouse/Castle Lv, Window & Sound Sets, Hugo's Old Books, Ivanov's Mural with in-game collectible locations), `tmpEventFlagS` byte/bit editor, and single-instance lock.
 - **Web Edition (`v1.4.14` — Legacy)**: Instant browser-based Suikoden II editor at `editor.html` (reachable from `index.html`) with zero install and silent `localStorage` `.bak` snapshots.
 
 ---

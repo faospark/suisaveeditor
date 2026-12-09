@@ -4,23 +4,34 @@ $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 
 $ReleaseDir = Join-Path $Root "release"
-$StagingRust = Join-Path $ReleaseDir "_stage_rust"
-
 New-Item -ItemType Directory -Force -Path $ReleaseDir | Out-Null
 
-Write-Host "`nBuilding Bright Shield (Suikoden II) release binary..." -ForegroundColor Cyan
-cargo build --release --bin BrightShield
+function Package-Editor {
+    param(
+        [string]$DisplayName,
+        [string]$BinName,
+        [string]$ReadmeRelPath,
+        [string]$ZipName
+    )
 
-if (Test-Path $StagingRust) { Remove-Item -Recurse -Force $StagingRust }
-New-Item -ItemType Directory -Force -Path $StagingRust | Out-Null
+    Write-Host "`nBuilding $DisplayName release binary..." -ForegroundColor Cyan
+    cargo build --release --bin $BinName
 
-Copy-Item (Join-Path $Root "target\release\BrightShield.exe") (Join-Path $StagingRust "BrightShield.exe")
-Copy-Item (Join-Path $Root "crates\brightshield\README.txt") (Join-Path $StagingRust "README.txt")
-Copy-Item (Join-Path $Root "assets\fonts\OFL.txt") (Join-Path $StagingRust "OFL.txt")
-Copy-Item (Join-Path $Root "assets\fonts\LICENSE-APACHE.txt") (Join-Path $StagingRust "LICENSE-APACHE.txt")
+    $Stage = Join-Path $ReleaseDir "_stage_$BinName"
+    if (Test-Path $Stage) { Remove-Item -Recurse -Force $Stage }
+    New-Item -ItemType Directory -Force -Path $Stage | Out-Null
 
-$RustZip = Join-Path $ReleaseDir "BrightShield-win64.zip"
-if (Test-Path $RustZip) { Remove-Item -Force $RustZip }
-Compress-Archive -Path (Join-Path $StagingRust "*") -DestinationPath $RustZip -CompressionLevel Optimal
-Remove-Item -Recurse -Force $StagingRust
-Write-Host "  Created: $RustZip ($(([math]::Round((Get-Item $RustZip).Length / 1MB, 2))) MB)" -ForegroundColor Green
+    Copy-Item (Join-Path $Root "target\release\$BinName.exe") (Join-Path $Stage "$BinName.exe")
+    Copy-Item (Join-Path $Root $ReadmeRelPath) (Join-Path $Stage "README.txt")
+    Copy-Item (Join-Path $Root "assets\fonts\OFL.txt") (Join-Path $Stage "OFL.txt")
+    Copy-Item (Join-Path $Root "assets\fonts\LICENSE-APACHE.txt") (Join-Path $Stage "LICENSE-APACHE.txt")
+
+    $ZipPath = Join-Path $ReleaseDir $ZipName
+    if (Test-Path $ZipPath) { Remove-Item -Force $ZipPath }
+    Compress-Archive -Path (Join-Path $Stage "*") -DestinationPath $ZipPath -CompressionLevel Optimal
+    Remove-Item -Recurse -Force $Stage
+    Write-Host "  Created: $ZipPath ($(([math]::Round((Get-Item $ZipPath).Length / 1MB, 2))) MB)" -ForegroundColor Green
+}
+
+Package-Editor -DisplayName "Bright Shield (Suikoden II)" -BinName "BrightShield" -ReadmeRelPath "crates\brightshield\README.txt" -ZipName "BrightShield-win64.zip"
+Package-Editor -DisplayName "Soul Eater (Suikoden I)" -BinName "SoulEater" -ReadmeRelPath "crates\souleater\README.txt" -ZipName "SoulEater-win64.zip"
