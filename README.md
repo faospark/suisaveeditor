@@ -1,10 +1,10 @@
-# Suikoden II HD Remaster Save Editor
+# Suikoden I & II HD Remaster Save Editors
 
-A comprehensive web and desktop save editor for Suikoden II HD Remaster, featuring full recruitment, inventory, world treasure chests, and live-grounded story flag manipulation.
+Native Rust desktop save editors and legacy web editor for **Suikoden I & II HD Remaster**, featuring full recruitment, inventory, castle customization, and story flag manipulation.
 
-**🦀 Bright Shield Save Editor — Native Rust Desktop (`v2.1.0` — Recommended):** Standalone Windows `.zip` (`BrightShield-win64.zip` / `BrightShield.exe`) — pure native GUI (`iced`), zero WebView overhead  
-**💻 Tauri Desktop (`v1.4.14` — Future Legacy):** Standalone Windows `.zip` (`SuiSaveEditor-Tauri-win64.zip`) — classic Web UI wrapped in Tauri v2  
-**🌐 Web Edition (`v1.4.14` — Future Legacy):** [https://faospark.github.io/suisaveeditor/](https://faospark.github.io/suisaveeditor/) (direct editor at `editor.html`)  
+**🦀 Bright Shield Save Editor — Suikoden II (`v2.1.1` — Native Rust Desktop):** `BrightShield.exe` (`crates/brightshield`) — pure native GUI (`iced`), zero WebView overhead  
+**🗡️ Soul Eater Save Editor — Suikoden I (`v0.1.0` — Native Rust Desktop):** `SoulEater.exe` (`crates/souleater`) — pure native GUI (`iced`) for `gsd1` saves  
+**🌐 Web Edition — Suikoden II (`v1.4.14` — Legacy):** [https://faospark.github.io/suisaveeditor/](https://faospark.github.io/suisaveeditor/) (direct editor at `editor.html`)  
 **📦 Repository & Releases:** [https://github.com/faospark/suisaveeditor](https://github.com/faospark/suisaveeditor)  
 **💬 Community & Mods:** [Moogles and Mods Discord](https://discord.gg/bSnpVBV)
 
@@ -53,10 +53,10 @@ A comprehensive web and desktop save editor for Suikoden II HD Remaster, featuri
 - **Warehouse & Party Bag**: Full item inventory tables with item ID auto-lookup.
 - **Castle Facilities**: Tenkou's Window Sets, Connell's Sound Sets, Suggestion Box (Meyasubako), Bath Items, Room Decor, Greenhill Castle Aliases, Food Menus, and Guardian Deity customizer.
 
-### ⚡ Editions & Offline Utility
-- **Bright Shield Save Editor — Native Rust Desktop (`v2.1.0` — Primary / Active)**: Pure native Rust (`iced`) Windows executable (`BrightShield-win64.zip` / `BrightShield.exe`) with auto-scanned **Saves** home tab, immutable `backups\*.bak` + **Restore Diff Modal** + full `.zip` snapshots, **9 Languages** (incl. Bahasa Indonesia) with bundled Noto Sans CJK & Material Symbols icons, **6 Base Themes** (including Dark Red) & 6 Accent Themes, **Tessai's Hammers**, Party Bag / Warehouse Copy & Paste, shortcuts (`Ctrl+O`, `Ctrl+S`, `Ctrl+D`, `Esc`), and Drag-and-Drop `.json` loading. All new features and future updates target this edition.
-- **Tauri Desktop (`v1.4.14` — Future Legacy)**: Portable Windows `.zip` (`SuiSaveEditor-Tauri-win64.zip`) packaging the classic Web UI for 100% offline use with silent `.bak` backups.
-- **Web Edition (`v1.4.14` — Future Legacy)**: Instant browser-based editor at `editor.html` (reachable from the `index.html` 3-edition landing page) with zero install and silent `localStorage` `.bak` snapshots.
+### ⚡ Editions & Soul Eater (Suikoden I)
+- **Bright Shield Save Editor — Suikoden II (`v2.1.1` — Primary / Active)**: Pure native Rust (`iced`) Windows executable (`BrightShield.exe`) with auto-scanned `gsd2` **Saves** home tab, immutable `backups\*.bak` + **Restore Diff Modal** + full `.zip` snapshots, **9 Languages**, **6 Base Themes** & 6 Accent Themes, **Tessai's Hammers**, and **Tetsu's Bath House Decor & Cutscene Presets**.
+- **Soul Eater Save Editor — Suikoden I (`v0.1.0` — Primary / Active)**: Pure native Rust (`iced`) Windows executable (`SoulEater.exe`) for `gsd1` decrypted saves with embedded S1 portrait atlas (`Ws_face_c.FACE_ID_CONVERT_TABLE` mapping), clickable party portraits jumping to **Combatants**, **108 Stars** grid (with Ted & Odessa marked **Ally**), **Weapon Rune Pieces** (`buki_data.monsyo[1..5]`), **★ EQP** personal item slots, **Rock's Warehouse** (20-page / 120-slot counter + item modal), **Castle HQ** (Sansuke's Bathhouse/Castle Lv, Window & Sound Sets, Hugo's Old Books, Ivanov's Mural), `tmpEventFlagS` byte/bit editor, and single-instance lock.
+- **Web Edition (`v1.4.14` — Legacy)**: Instant browser-based Suikoden II editor at `editor.html` (reachable from `index.html`) with zero install and silent `localStorage` `.bak` snapshots.
 
 ---
 

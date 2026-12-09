@@ -1,6 +1,21 @@
 # Changelog
 
-All notable changes to the Suikoden II HD Remaster Save Editor.
+All notable changes to the Suikoden I & II HD Remaster Save Editors.
+
+## [SoulEater 0.1.0] - Dec 9, 2026 (Native Desktop — Suikoden I)
+
+### Added
+
+- **New Suikoden I Save Editor (`SoulEater.exe`)**:
+  - Built in the shared Cargo workspace (`suisave-core`, `brightshield`, `souleater`) with Windows single-instance enforcement, silent immutable `backups\*.bak` creation, JSON `.bak` diff/restore modal, and full `.zip` snapshots for `SuikodenFix\Decrypted\gsd1`.
+  - Embedded all 130 Suikoden I character portraits (`96×96` WebP atlas) mapped through `Ws_face_c.FACE_ID_CONVERT_TABLE`.
+- **General, 108 Stars & Combatants**:
+  - Added **General** tab for Hero/Castle names, Potch (up to `99,999,999`), Play Time, map coordinates, and clickable 6-member party portraits that jump straight to each member's **Combatants** page.
+  - Added **108 Stars** 4-column card grid (`member_flag` `0` / `8` / `9` / `10`) with bulk recruit (`0 -> 9`) and **Ally** badges for Ted (`108`) and Odessa (`109`), excluding them from the `108` Stars total.
+  - Added **Combatants (`player_base`)** editor for vitals, stats, Magic Points, Weapon Level, Active Element & individual **Rune Pieces (`buki_data.monsyo[1..5]`)**, attached Rune, and 9 personal item slots with `★ EQP` equipped indicators and a searchable item selection modal.
+- **Key Items, Rock's Warehouse, Castle HQ & Event Flags**:
+  - Added **Key Items & Rock's Warehouse** tab with 8 Party Key Item slots, verified Suikoden I item IDs (`27..79`), `Change...` item swapping, **+ Add Item**, **Show Empty** filter, and a 20-page / 120-slot capacity counter.
+  - Added **Castle HQ** tab with character portraits for **Sansuke** (grouped Bathhouse & Castle Level + `furo` decor), **Window** (4 collectible Window Sets), **Melodye** (4 collectible Sound Sets), **Hugo** (8 Old Books), and **Ivanov** (Mural & Paints), plus a raw `tmpEventFlagS` byte/bit inspector.
 
 ## [2.1.1] - Dec 3, 2026 (Native Desktop)
 
