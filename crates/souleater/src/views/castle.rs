@@ -64,8 +64,6 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
     let hekiga_turned = doc.hekiga(1);
     let win_mask = doc.window_set();
     let snd_mask = doc.sound_set();
-    let win_count = (win_mask & 0x0F).count_ones();
-    let snd_count = (snd_mask & 0x0F).count_ones();
 
     let win_locs = [
         (95, "Secret Factory (Chest)"),
@@ -112,10 +110,16 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
             let bit = chunk_idx * 2 + sub;
             let (item_id, kind, loc) = snd_locs[bit];
             let checked = (snd_mask & (1 << bit)) != 0;
+            let raw_name = item_name(item_id);
+            let label = if raw_name.contains('(') {
+                raw_name.to_string()
+            } else {
+                format!("{raw_name} ({kind})")
+            };
             r = r.push(
                 container(
                     column![
-                        checkbox(format!("{} ({kind})", item_name(item_id)), checked)
+                        checkbox(label, checked)
                             .on_toggle(move |val| Message::ToggleSoundSetBit(bit, val))
                             .size(15)
                             .text_size(12),
@@ -143,13 +147,6 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
                             "Window (Warriors' Village) • Default style built-in; 4 bonus sets"
                         ),
                         Space::with_width(Length::Fill),
-                        container(
-                            text(format!("{win_count} / 4"))
-                                .size(11)
-                                .color(theme::ACCENT_GOLD),
-                        )
-                        .padding([3, 8])
-                        .style(theme::badge_style(theme::ACCENT_GOLD)),
                         button(text(i18n::tr("unlock_all_4")).size(11).color(theme::TEXT_PRIMARY))
                             .padding([4, 10])
                             .style(theme::secondary_button_style)
@@ -170,13 +167,6 @@ pub fn view<'a>(doc: &'a SaveDocument, portraits: &'a PortraitCache) -> Element<
                             "Melodye (Kirov) • Default sound built-in; 4 bonus sets"
                         ),
                         Space::with_width(Length::Fill),
-                        container(
-                            text(format!("{snd_count} / 4"))
-                                .size(11)
-                                .color(theme::ACCENT_CYAN),
-                        )
-                        .padding([3, 8])
-                        .style(theme::badge_style(theme::ACCENT_CYAN)),
                         button(text(i18n::tr("unlock_all_4")).size(11).color(theme::TEXT_PRIMARY))
                             .padding([4, 10])
                             .style(theme::secondary_button_style)
