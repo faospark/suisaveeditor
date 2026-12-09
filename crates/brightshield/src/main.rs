@@ -30,7 +30,7 @@ use views::recruitment::RecruitFilter;
 use views::restore_modal::RestoreModalState;
 use views::EditorTab;
 
-const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/icon.png");
+const APP_ICON_PNG: &[u8] = include_bytes!("../assets/icon.png");
 const NOTO_SANS_TTF: &[u8] = include_bytes!("../../../assets/fonts/NotoSans-Variable.ttf");
 const NOTO_SANS_CJK_OTF: &[u8] = include_bytes!("../../../assets/fonts/NotoSansCJKjp-Regular.otf");
 const MATERIAL_SYMBOLS_TTF: &[u8] = include_bytes!("../../../assets/fonts/MaterialSymbolsRounded.ttf");
