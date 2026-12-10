@@ -345,7 +345,8 @@ impl App {
     }
 
     fn notify(&mut self, title: &str, message: String, is_error: bool) {
-        self.status_message = Some((message.clone(), is_error));
+        let short = message.lines().next().unwrap_or(title).to_string();
+        self.status_message = Some((short, is_error));
         self.notification_modal = Some(NotificationModalState {
             title: title.to_string(),
             message,
@@ -382,15 +383,12 @@ impl App {
                         Ok(()) => {
                             let name = doc.file_name.clone();
                             self.refresh_env_and_saves();
-                            self.status_message = Some((format!("Saved {name}"), false));
                             self.notify(
                                 "Save File Updated",
-                                format!(
-                                    "Successfully saved changes to {name}.\n\n{}",
-                                    target.display()
-                                ),
+                                format!("Successfully saved changes to {name}."),
                                 false,
                             );
+                            self.status_message = Some((format!("Saved {name}"), false));
                         }
                         Err(err) => {
                             self.notify("Save Failed", err, true);
@@ -414,15 +412,12 @@ impl App {
                         Ok(()) => {
                             let name = doc.file_name.clone();
                             self.refresh_env_and_saves();
-                            self.status_message = Some((format!("Saved as {name}"), false));
                             self.notify(
                                 "Save File Created",
-                                format!(
-                                    "Successfully saved as {name}.\n\n{}",
-                                    target.display()
-                                ),
+                                format!("Successfully saved as {name}."),
                                 false,
                             );
+                            self.status_message = Some((format!("Saved as {name}"), false));
                         }
                         Err(err) => {
                             self.notify("Save As Failed", err, true);
