@@ -9,9 +9,10 @@ All notable changes to the Suikoden I & II HD Remaster Save Editors.
 - **Soul Eater — Multi-Language Support (9 Languages)**:
   - Added a persisted **Language** selector in **Settings** (`English`, `日本語`, `Deutsch`, `Español`, `Français`, `Italiano`, `简体中文`, `繁體中文`, and `Bahasa Indonesia`) matching BrightShield's 3×3 grid.
   - Embedded official *Suikoden I HD Remaster* localization tables (`text_gsd1_<lang>`) for all 110 characters, 179 items/equipment/antiques, and 33 runes, alongside localized sidebar, top bar, saves browser, inventory, item modal, castle HQ, flags, and settings labels.
-- **Soul Eater — BrightShield-Parity Settings & Castle HQ Collectible Locations**:
+- **Soul Eater — BrightShield-Parity Settings, Shortcuts, Accessibility & Castle HQ Locations**:
   - Upgraded **Settings** with BrightShield's **Base Background** / **Theme Accent Color** swatch grids, **Game & Mod Environment** status cards (`BepInEx`, `SuikodenFix`, `Decrypted Saves Folder (gsd1)`, and inline `EditSave` toggle), and **Application Info** card.
   - Added exact in-game locations for every Castle HQ collectible (**Window Sets**, **Sound Sets**, **Old Books Vol. 1–8**, and **Ivanov's 7 Paints**) and noted that default Window/Sound styles are built-in.
+  - Ported full keyboard shortcuts & accessibility from Bright Shield: physical-key `Ctrl+O` / `Ctrl+S` / `Ctrl+Shift+S`, `Ctrl+1`–`Ctrl+8` tab jumping, `Ctrl+Tab` / `PgUp` / `PgDn` / `Alt+Up/Down` tab stepping, `Tab` / `Shift+Tab` / `Up` / `Down` focus navigation, universal `Esc` modal dismissal, drag-and-drop `.json` loading, and Save / Save As confirmation modals.
 
 ### Improved & Fixed
 

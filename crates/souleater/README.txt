@@ -13,11 +13,15 @@ QUICK START
 4. Before any edit, `.bak` backups are silently saved inside `backups\` and can
    be compared and restored at any time from the Saves tab.
 
-SHORTCUTS
----------
-- Ctrl+O : Open a standalone .json save file
-- Ctrl+S : Save current changes
-- Esc    : Close open modal dialogs
+SHORTCUTS & ACCESSIBILITY
+-------------------------
+- Ctrl+O           : Open a standalone .json save file (or drag & drop onto window)
+- Ctrl+S           : Save current changes
+- Ctrl+Shift+S     : Save As...
+- Ctrl+1..Ctrl+8   : Jump directly to any sidebar tab
+- Ctrl+Tab / PgUp / PgDn / Alt+Up / Alt+Down : Step between tabs
+- Tab / Shift+Tab / Up / Down : Keyboard focus navigation across controls
+- Esc              : Close any open modal dialog
 
 THIRD-PARTY LICENSES & ACKNOWLEDGMENTS
 --------------------------------------

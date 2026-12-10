@@ -280,6 +280,13 @@ pub enum Message {
     SetLanguage(AppLanguage),
     SetBaseTheme(BaseTheme),
     SetAccentTheme(AccentTheme),
+
+    // Keyboard Shortcuts & Accessibility
+    DismissTopModal,
+    StepTab(isize),
+    SelectTabByIndex(usize),
+    FocusNext,
+    FocusPrevious,
 }
 
 impl App {
@@ -288,14 +295,106 @@ impl App {
     }
 
     fn subscription(&self) -> Subscription<Message> {
-        keyboard::on_key_press(|key, modifiers| match key.as_ref() {
-            keyboard::Key::Character("o") if modifiers.control() => Some(Message::OpenFile),
-            keyboard::Key::Character("s") if modifiers.control() && modifiers.shift() => {
-                Some(Message::SaveAs)
+        iced::event::listen_with(|event, status, _id| match event {
+            iced::Event::Keyboard(keyboard::Event::KeyPressed {
+                key,
+                physical_key,
+                modifiers,
+                ..
+            }) => {
+                use keyboard::key::{Code, Named, Physical};
+                if matches!(key.as_ref(), keyboard::Key::Named(Named::Escape)) {
+                    return Some(Message::DismissTopModal);
+                }
+
+                let ctrl = modifiers.control() || modifiers.command();
+                let alt = modifiers.alt();
+
+                if ctrl {
+                    match key.as_ref() {
+                        keyboard::Key::Named(Named::Tab) => {
+                            return Some(Message::StepTab(if modifiers.shift() { -1 } else { 1 }));
+                        }
+                        keyboard::Key::Named(Named::PageUp)
+                        | keyboard::Key::Named(Named::ArrowUp) => {
+                            return Some(Message::StepTab(-1));
+                        }
+                        keyboard::Key::Named(Named::PageDown)
+                        | keyboard::Key::Named(Named::ArrowDown) => {
+                            return Some(Message::StepTab(1));
+                        }
+                        _ => {}
+                    }
+                    match physical_key {
+                        Physical::Code(Code::KeyO) => return Some(Message::OpenFile),
+                        Physical::Code(Code::KeyS) => {
+                            return Some(if modifiers.shift() {
+                                Message::SaveAs
+                            } else {
+                                Message::Save
+                            });
+                        }
+                        Physical::Code(Code::Digit1) => return Some(Message::SelectTabByIndex(0)),
+                        Physical::Code(Code::Digit2) => return Some(Message::SelectTabByIndex(1)),
+                        Physical::Code(Code::Digit3) => return Some(Message::SelectTabByIndex(2)),
+                        Physical::Code(Code::Digit4) => return Some(Message::SelectTabByIndex(3)),
+                        Physical::Code(Code::Digit5) => return Some(Message::SelectTabByIndex(4)),
+                        Physical::Code(Code::Digit6) => return Some(Message::SelectTabByIndex(5)),
+                        Physical::Code(Code::Digit7) => return Some(Message::SelectTabByIndex(6)),
+                        Physical::Code(Code::Digit8) => return Some(Message::SelectTabByIndex(7)),
+                        _ => {}
+                    }
+                    if let keyboard::Key::Character(c) = key.as_ref() {
+                        if c.eq_ignore_ascii_case("o") || c == "\u{000F}" {
+                            return Some(Message::OpenFile);
+                        }
+                        if c.eq_ignore_ascii_case("s") || c == "\u{0013}" {
+                            return Some(if modifiers.shift() {
+                                Message::SaveAs
+                            } else {
+                                Message::Save
+                            });
+                        }
+                    }
+                    return None;
+                }
+
+                if alt {
+                    match key.as_ref() {
+                        keyboard::Key::Named(Named::ArrowUp) => return Some(Message::StepTab(-1)),
+                        keyboard::Key::Named(Named::ArrowDown) => return Some(Message::StepTab(1)),
+                        _ => {}
+                    }
+                    return None;
+                }
+
+                if matches!(key.as_ref(), keyboard::Key::Named(Named::Tab)) {
+                    return Some(if modifiers.shift() {
+                        Message::FocusPrevious
+                    } else {
+                        Message::FocusNext
+                    });
+                }
+
+                if status == iced::event::Status::Ignored {
+                    match key.as_ref() {
+                        keyboard::Key::Named(Named::ArrowUp) => return Some(Message::FocusPrevious),
+                        keyboard::Key::Named(Named::ArrowDown) => return Some(Message::FocusNext),
+                        _ => {}
+                    }
+                }
+                None
             }
-            keyboard::Key::Character("s") if modifiers.control() => Some(Message::Save),
-            keyboard::Key::Named(keyboard::key::Named::Escape) => {
-                Some(Message::CloseItemModal)
+            iced::Event::Window(window::Event::FileDropped(path)) => {
+                if path
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .is_some_and(|e| e.eq_ignore_ascii_case("json"))
+                {
+                    Some(Message::FilePicked(Some(path)))
+                } else {
+                    None
+                }
             }
             _ => None,
         })
@@ -928,6 +1027,37 @@ impl App {
                 theme::set_accent(acc);
                 let _ = self.settings.save();
             }
+            Message::DismissTopModal => {
+                if self.notification_modal.is_some() {
+                    self.notification_modal = None;
+                } else if self.item_modal.is_some() {
+                    self.item_modal = None;
+                } else if self.restore_modal.is_some() {
+                    self.restore_modal = None;
+                }
+            }
+            Message::StepTab(delta) => {
+                let has_save = self.doc.is_some();
+                let enabled: Vec<Tab> = Tab::ALL
+                    .iter()
+                    .copied()
+                    .filter(|t| !t.requires_save() || has_save)
+                    .collect();
+                if let Some(pos) = enabled.iter().position(|&t| t == self.active_tab) {
+                    let len = enabled.len() as isize;
+                    let next = ((pos as isize + delta).rem_euclid(len)) as usize;
+                    self.active_tab = enabled[next];
+                }
+            }
+            Message::SelectTabByIndex(idx) => {
+                if let Some(&tab) = Tab::ALL.get(idx) {
+                    if !tab.requires_save() || self.doc.is_some() {
+                        self.active_tab = tab;
+                    }
+                }
+            }
+            Message::FocusNext => return iced::widget::focus_next(),
+            Message::FocusPrevious => return iced::widget::focus_previous(),
         }
         Task::none()
     }
