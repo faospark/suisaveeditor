@@ -383,6 +383,14 @@ impl App {
                             let name = doc.file_name.clone();
                             self.refresh_env_and_saves();
                             self.status_message = Some((format!("Saved {name}"), false));
+                            self.notify(
+                                "Save File Updated",
+                                format!(
+                                    "Successfully saved changes to {name}.\n\n{}",
+                                    target.display()
+                                ),
+                                false,
+                            );
                         }
                         Err(err) => {
                             self.notify("Save Failed", err, true);
@@ -407,6 +415,14 @@ impl App {
                             let name = doc.file_name.clone();
                             self.refresh_env_and_saves();
                             self.status_message = Some((format!("Saved as {name}"), false));
+                            self.notify(
+                                "Save File Created",
+                                format!(
+                                    "Successfully saved as {name}.\n\n{}",
+                                    target.display()
+                                ),
+                                false,
+                            );
                         }
                         Err(err) => {
                             self.notify("Save As Failed", err, true);
