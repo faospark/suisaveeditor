@@ -19,6 +19,8 @@ All notable changes to the Suikoden I & II HD Remaster Save Editors.
 - **Bright Shield & Soul Eater Localization Coverage**:
   - Localized remaining view headers, section titles, filter buttons, search placeholders, and recruitment status dropdowns across **Recruits**, **Combatants**, **Castle**, **Cooking**, **Investigations**, **Experimental**, and **Data Values**.
   - Renamed Soul Eater's `108 Stars` sidebar tab to **Recruits** for consistency with Bright Shield.
+- **Bright Shield — Feather & Ayda Recruitment Reset Fix**:
+  - Updated Feather (`50`) and Ayda (`43`) story flag resets to clear all 6 Forest Village encounter bits on `event_flag[215]` (`0xFC`: bits `2–7`), preventing a post-Griffin-battle black-screen soft lock caused by leftover bits `3`, `5`, and `7`.
 - **Soul Eater Scrollbar, Party Count & Character IDs**:
   - Fixed Soul Eater's scrollbar placement by removing outer container padding around scrollable panes so scrollbars sit flush on the right edge without overlapping buttons.
   - Corrected Ivanov's Mural paint bit order to match `D_wall_c.check_enogu` (`Red`, `Blue`, `Yellow`, `Green`, `White`, `Black`, `Pink`).

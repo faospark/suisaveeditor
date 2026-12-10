@@ -1011,8 +1011,8 @@ pub fn recruit_story_reset(index: usize) -> Option<RecruitStoryReset> {
         68 => mk(&[(216, 0x80)], &[], false),                        // Wakaba
         110 => mk(&[(110, 0x02)], &[], false),                       // Tessai
         17 => mk(&[(208, 0x70)], &[], false),                        // Tomo (vb09 bits 4, 5, 6)
-        50 => mk(&[(230, 0x03), (215, 0x14)], &[], false),           // Feather
-        43 => mk(&[(230, 0x03), (215, 0x40)], &[], false),           // Ayda
+        50 => mk(&[(230, 0x03), (215, 0xFC)], &[], false),           // Feather (ve02 bits 2..7)
+        43 => mk(&[(230, 0x03), (215, 0xFC)], &[], false),           // Ayda (ve02 bits 2..7)
         4 => mk(&[(210, 0xC0)], &[], false),                         // Viki
         47 => mk(&[(23, 0x08)], &[], false),                         // Genshu
         94 => mk(&[(206, 0x07)], &[], false),                        // Hilda

@@ -667,8 +667,11 @@ fn known_event_flag_info(idx: usize) -> Option<StoryFlagInfo> {
             desc: "Forest Village griffin ambush and recruitment scene",
             bits: &[
                 (2, "Feather Ambush Triggered"),
+                (3, "Griffin Battle Completed"),
                 (4, "Feather Recruited"),
+                (5, "Post-Battle Cutscene Progressed"),
                 (6, "Ayda Recruited"),
+                (7, "Ayda Post-Recruitment Follow-Up"),
             ],
         },
         216 => StoryFlagInfo {
