@@ -952,7 +952,7 @@ pub async fn pick_save_as_file_async(suggested_name: String, source_path: PathBu
 }
 
 /// Complete registry of recruits with associated story/event flags and quest items
-/// (exact 33-character parity with `RECRUITMENT_STORY_FLAGS`).
+/// (matching `RECRUITMENT_STORY_FLAGS` plus the Kraken family).
 #[derive(Debug, Clone, Copy)]
 pub struct RecruitStoryReset {
     pub flags: &'static [(usize, u8)],
@@ -1032,6 +1032,9 @@ pub fn recruit_story_reset(index: usize) -> Option<RecruitStoryReset> {
         116 => mk(&[(213, 0x80)], &[], false),                       // Jeane
         113 => mk(&[(210, 0x20)], &[], false),                       // Pico
         96 => mk(&[(209, 0xC0), (210, 0x03)], &[], false),           // Emilia
+        79 => mk(&[(145, 0x80), (146, 0x01)], &[], false),           // Chuchara (vk22 dock sequence & recruited flag)
+        49 => mk(&[(212, 0x80), (213, 0x01)], &[], false),           // Abizboah (vg02 Tinto Mines recruited & met flags)
+        74 => mk(&[(213, 0x02)], &[], false),                        // Rulodia (vg02 Tinto Mines recruited flag)
         _ => None,
     }
 }

@@ -19,6 +19,8 @@ All notable changes to the Suikoden I & II HD Remaster Save Editors.
 - **Bright Shield & Soul Eater Localization Coverage**:
   - Localized remaining view headers, section titles, filter buttons, search placeholders, and recruitment status dropdowns across **Recruits**, **Combatants**, **Castle**, **Cooking**, **Investigations**, **Experimental**, and **Data Values**.
   - Renamed Soul Eater's `108 Stars` sidebar tab to **Recruits** for consistency with Bright Shield.
+- **Bright Shield — Kraken Family Recruitment Reset Support (Chuchara, Abizboah & Rulodia)**:
+  - Added Chuchara (`79`), Abizboah (`49`), and Rulodia (`74`) to the recruitment story-flag reset registry so setting them to **Not Recruited** or clicking **Full Reset** also clears their map event flags: `event_flag[145]` (`0x80`) & `event_flag[146]` (`0x01`) for Chuchara (`vk22`), `event_flag[212]` (`0x80`) & `event_flag[213]` (`0x01`) for Abizboah (`vg02`), and `event_flag[213]` (`0x02`) for Rulodia (`vg02`).
 - **Bright Shield — Feather & Ayda Recruitment Reset Fix**:
   - Updated Feather (`50`) and Ayda (`43`) story flag resets to clear all 6 Forest Village encounter bits on `event_flag[215]` (`0xFC`: bits `2–7`), preventing a post-Griffin-battle black-screen soft lock caused by leftover bits `3`, `5`, and `7`.
 - **Soul Eater Scrollbar, Party Count & Character IDs**:
