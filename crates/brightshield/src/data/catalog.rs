@@ -123,8 +123,8 @@ pub fn key_item_options() -> Vec<NamedOption> {
 pub const GUARDIAN_BEASTS: &[NamedOption] = &[
     opt(0, "Dragon"),
     opt(1, "Unicorn"),
-    opt(2, "Rabbit"),
-    opt(3, "Turtle"),
+    opt(2, "Turtle"),
+    opt(3, "Rabbit"),
 ];
 
 pub struct BlueprintDef {
@@ -136,23 +136,27 @@ pub struct BlueprintDef {
     pub loc: &'static str,
 }
 
+/// Verified against `EventOverlayClass.h_shugo::ShugoMain` & `SetBlueprintSelectStr`:
+/// - `parts_no[0]`: low nibble = Dragon, high nibble = Unicorn
+/// - `parts_no[1]`: low nibble = Turtle, high nibble = Rabbit
+/// - Within each 4-bit nibble: bit 0 = Head (#4), bit 1 = Body (#3), bit 2 = Legs (#1), bit 3 = Tail (#2)
 pub const GUARDIAN_BLUEPRINTS: &[BlueprintDef] = &[
-    BlueprintDef { byte_idx: 0, bit_idx: 0, base_item_id: 27, name: "Dragon Plans #1", segment: "Head", loc: "Jude starts with this" },
-    BlueprintDef { byte_idx: 0, bit_idx: 1, base_item_id: 28, name: "Dragon Plans #2", segment: "Body", loc: "Found at Mt. Rakutei" },
-    BlueprintDef { byte_idx: 0, bit_idx: 2, base_item_id: 29, name: "Dragon Plans #3", segment: "Legs", loc: "Acquired from a villager in Tinto" },
-    BlueprintDef { byte_idx: 0, bit_idx: 3, base_item_id: 30, name: "Dragon Plans #4", segment: "Tail", loc: "Found in Rockaxe Castle" },
-    BlueprintDef { byte_idx: 0, bit_idx: 4, base_item_id: 31, name: "Unicorn Plans #1", segment: "Head", loc: "Jude starts with this" },
-    BlueprintDef { byte_idx: 0, bit_idx: 5, base_item_id: 32, name: "Unicorn Plans #2", segment: "Body", loc: "Found at Mt. Rakutei" },
-    BlueprintDef { byte_idx: 0, bit_idx: 6, base_item_id: 33, name: "Unicorn Plans #3", segment: "Legs", loc: "Acquired from a villager in Tinto" },
-    BlueprintDef { byte_idx: 0, bit_idx: 7, base_item_id: 34, name: "Unicorn Plans #4", segment: "Tail", loc: "Found in Rockaxe Castle" },
-    BlueprintDef { byte_idx: 1, bit_idx: 0, base_item_id: 35, name: "Rabbit Plans #1", segment: "Head", loc: "Jude starts with this" },
-    BlueprintDef { byte_idx: 1, bit_idx: 1, base_item_id: 36, name: "Rabbit Plans #2", segment: "Body", loc: "Item Shop Rare Find, Highway Village" },
-    BlueprintDef { byte_idx: 1, bit_idx: 2, base_item_id: 37, name: "Rabbit Plans #3", segment: "Legs", loc: "Item Shop Rare Find, Banner Village" },
-    BlueprintDef { byte_idx: 1, bit_idx: 3, base_item_id: 38, name: "Rabbit Plans #4", segment: "Tail", loc: "Item Shop Rare Find, Greenhill (after liberating Greenhill)" },
-    BlueprintDef { byte_idx: 1, bit_idx: 4, base_item_id: 39, name: "Turtle Plans #1", segment: "Head", loc: "Two River City Area: Dropped by Rockadillo" },
-    BlueprintDef { byte_idx: 1, bit_idx: 5, base_item_id: 40, name: "Turtle Plans #2", segment: "Body", loc: "Greenhill Area: Dropped by Ragged One (during occupation)" },
-    BlueprintDef { byte_idx: 1, bit_idx: 6, base_item_id: 41, name: "Turtle Plans #3", segment: "Legs", loc: "Mt. Rakutei: Dropped by Hawkman and Sky Knight" },
-    BlueprintDef { byte_idx: 1, bit_idx: 7, base_item_id: 42, name: "Turtle Plans #4", segment: "Tail", loc: "1st Prize, Castle League, Rope Climbing" },
+    BlueprintDef { byte_idx: 0, bit_idx: 2, base_item_id: 27, name: "Dragon Plans #1", segment: "Legs", loc: "Jude starts with this" },
+    BlueprintDef { byte_idx: 0, bit_idx: 3, base_item_id: 28, name: "Dragon Plans #2", segment: "Tail", loc: "Found at Mt. Rakutei" },
+    BlueprintDef { byte_idx: 0, bit_idx: 1, base_item_id: 29, name: "Dragon Plans #3", segment: "Body", loc: "Acquired from a villager in Tinto" },
+    BlueprintDef { byte_idx: 0, bit_idx: 0, base_item_id: 30, name: "Dragon Plans #4", segment: "Head", loc: "Found in Rockaxe Castle" },
+    BlueprintDef { byte_idx: 0, bit_idx: 6, base_item_id: 31, name: "Unicorn Plans #1", segment: "Legs", loc: "Jude starts with this" },
+    BlueprintDef { byte_idx: 0, bit_idx: 7, base_item_id: 32, name: "Unicorn Plans #2", segment: "Tail", loc: "Found at Mt. Rakutei" },
+    BlueprintDef { byte_idx: 0, bit_idx: 5, base_item_id: 33, name: "Unicorn Plans #3", segment: "Body", loc: "Acquired from a villager in Tinto" },
+    BlueprintDef { byte_idx: 0, bit_idx: 4, base_item_id: 34, name: "Unicorn Plans #4", segment: "Head", loc: "Found in Rockaxe Castle" },
+    BlueprintDef { byte_idx: 1, bit_idx: 6, base_item_id: 35, name: "Rabbit Plans #1", segment: "Legs", loc: "Jude starts with this" },
+    BlueprintDef { byte_idx: 1, bit_idx: 7, base_item_id: 36, name: "Rabbit Plans #2", segment: "Tail", loc: "Item Shop Rare Find, Highway Village" },
+    BlueprintDef { byte_idx: 1, bit_idx: 5, base_item_id: 37, name: "Rabbit Plans #3", segment: "Body", loc: "Item Shop Rare Find, Banner Village" },
+    BlueprintDef { byte_idx: 1, bit_idx: 4, base_item_id: 38, name: "Rabbit Plans #4", segment: "Head", loc: "Item Shop Rare Find, Greenhill (after liberating Greenhill)" },
+    BlueprintDef { byte_idx: 1, bit_idx: 2, base_item_id: 39, name: "Turtle Plans #1", segment: "Legs", loc: "Two River City Area: Dropped by Rockadillo" },
+    BlueprintDef { byte_idx: 1, bit_idx: 3, base_item_id: 40, name: "Turtle Plans #2", segment: "Tail", loc: "Greenhill Area: Dropped by Ragged One (during occupation)" },
+    BlueprintDef { byte_idx: 1, bit_idx: 1, base_item_id: 41, name: "Turtle Plans #3", segment: "Body", loc: "Mt. Rakutei: Dropped by Hawkman and Sky Knight" },
+    BlueprintDef { byte_idx: 1, bit_idx: 0, base_item_id: 42, name: "Turtle Plans #4", segment: "Head", loc: "1st Prize, Castle League, Rope Climbing" },
 ];
 
 // ============================================================================

@@ -16,6 +16,9 @@ All notable changes to the Suikoden I & II HD Remaster Save Editors.
 
 ### Improved & Fixed
 
+- **Bright Shield — Guardian Deity Blueprint & Statue Bit Mapping (`game_data.parts_no`)**:
+  - Corrected `GUARDIAN_BLUEPRINTS` bit indices and segment labels to match `EventOverlayClass.h_shugo::ShugoMain` (`#1` Legs = bit `+2`, `#2` Tail = bit `+3`, `#3` Body = bit `+1`, `#4` Head = bit `+0`) and fixed the swapped Rabbit (upper nibble) vs Turtle (lower nibble) mapping in `parts_no[1]` and `GUARDIAN_BEASTS`.
+  - Jude's 3 default starter plans (`parts_no = [0x44, 0x40]`) now correctly show as **Dragon Plans #1**, **Unicorn Plans #1**, and **Rabbit Plans #1** instead of **Dragon/Unicorn/Turtle Plans #3**.
 - **Bright Shield — Unappraised Inventory Item Decoding (`use_cnt` Bit 7 / `0x80`)**:
   - Fixed `resolve_inventory_item` and `ItemCategory::from_use_cnt` to decode category bits via `(use_cnt >> 4) & 7` and treat bit 7 (`0x80` / `+128`, `KANTEI_MADA`) as the unappraised flag instead of matching `use_cnt >= 96` as Food.
   - Unappraised antiques (`use_cnt: 192`, e.g. `Hex Doll`, `Chinese Dish`, `Bonsai Tree`, `Knight Statue`) and unappraised Base items (`use_cnt: 208`) now display under their true category with an `(Unappraised)` label instead of being misidentified as cooked Food dishes.

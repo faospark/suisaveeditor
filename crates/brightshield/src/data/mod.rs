@@ -1073,4 +1073,26 @@ mod tests {
         assert_eq!(ItemCategory::from_use_cnt(208), ItemCategory::Base);
         assert_eq!(ItemCategory::from_use_cnt(100), ItemCategory::Food);
     }
+
+    #[test]
+    fn decodes_guardian_deity_starter_blueprints() {
+        // Default parts_no[0..2] when Jude starts: [0x44, 0x40]
+        let bytes = [0x44u8, 0x40u8];
+        let checked: Vec<&str> = catalog::GUARDIAN_BLUEPRINTS
+            .iter()
+            .filter(|bp| (bytes[bp.byte_idx] & (1u8 << bp.bit_idx)) != 0)
+            .map(|bp| bp.name)
+            .collect();
+        assert_eq!(
+            checked,
+            vec!["Dragon Plans #1", "Unicorn Plans #1", "Rabbit Plans #1"]
+        );
+
+        // Ensure all 16 (byte_idx, bit_idx) pairs cover 0xFF, 0xFF with no collisions
+        let mut covered = [0u8; 2];
+        for bp in catalog::GUARDIAN_BLUEPRINTS {
+            covered[bp.byte_idx] |= 1u8 << bp.bit_idx;
+        }
+        assert_eq!(covered, [0xFF, 0xFF]);
+    }
 }
