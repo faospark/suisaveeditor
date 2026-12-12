@@ -16,6 +16,9 @@ All notable changes to the Suikoden I & II HD Remaster Save Editors.
 
 ### Improved & Fixed
 
+- **Bright Shield — Unappraised Inventory Item Decoding (`use_cnt` Bit 7 / `0x80`)**:
+  - Fixed `resolve_inventory_item` and `ItemCategory::from_use_cnt` to decode category bits via `(use_cnt >> 4) & 7` and treat bit 7 (`0x80` / `+128`, `KANTEI_MADA`) as the unappraised flag instead of matching `use_cnt >= 96` as Food.
+  - Unappraised antiques (`use_cnt: 192`, e.g. `Hex Doll`, `Chinese Dish`, `Bonsai Tree`, `Knight Statue`) and unappraised Base items (`use_cnt: 208`) now display under their true category with an `(Unappraised)` label instead of being misidentified as cooked Food dishes.
 - **Bright Shield & Soul Eater Localization Coverage**:
   - Localized remaining view headers, section titles, filter buttons, search placeholders, and recruitment status dropdowns across **Recruits**, **Combatants**, **Castle**, **Cooking**, **Investigations**, **Experimental**, and **Data Values**.
   - Renamed Soul Eater's `108 Stars` sidebar tab to **Recruits** for consistency with Bright Shield.

@@ -995,19 +995,30 @@ pub fn food_item_name(id: i64) -> &'static str {
     }
 }
 
+/// Returns true if bit 7 (`0x80` = 128, `KANTEI_MADA`) is set in `use_cnt`.
+pub fn is_unappraised(use_cnt: i64) -> bool {
+    (use_cnt & 0x80) != 0
+}
+
 /// Resolve an inventory slot's human-readable name & category from `(item_no, use_cnt)`.
+///
+/// Matches `fcommand::FC_ItemName` in GSD2:
+/// - Bit 7 (`0x80` / +128): unappraised flag (`KANTEI_MADA`)
+/// - Bits 4..6 (`(use_cnt >> 4) & 7`): item category (`0`=Item, `1`=Gear, `2`=Rune, `3`=Farm, `4`=Trade, `5`=Base, `6`=Food)
+/// - Bits 0..3 (`use_cnt & 0x0F`): stack count / uses (for Item and Food)
 pub fn resolve_inventory_item(item_no: i64, use_cnt: i64) -> (&'static str, String) {
     if item_no == 0 {
         return ("Empty", "—".to_string());
     }
-    match use_cnt {
-        0..=9 => ("Item", regular_item_name(item_no).to_string()),
-        16 => ("Gear", equipment_name(item_no).to_string()),
-        32 => ("Rune", rune_name(item_no).to_string()),
-        48 => ("Farm", farming_item_name(item_no).to_string()),
-        64 => ("Trade", trade_item_name(item_no).to_string()),
-        80 => ("Base", base_item_name(item_no).to_string()),
-        c if c >= 96 => {
+    let unappraised = is_unappraised(use_cnt);
+    let (cat, mut name) = match (use_cnt >> 4) & 0x07 {
+        0 => ("Item", regular_item_name(item_no).to_string()),
+        1 => ("Gear", equipment_name(item_no).to_string()),
+        2 => ("Rune", rune_name(item_no).to_string()),
+        3 => ("Farm", farming_item_name(item_no).to_string()),
+        4 => ("Trade", trade_item_name(item_no).to_string()),
+        5 => ("Base", base_item_name(item_no).to_string()),
+        6 => {
             let name = food_item_name(item_no);
             if name == "Unknown Food Dish" {
                 ("Food", format!("Food Dish #{}", item_no))
@@ -1016,7 +1027,11 @@ pub fn resolve_inventory_item(item_no: i64, use_cnt: i64) -> (&'static str, Stri
             }
         }
         _ => ("Other", regular_item_name(item_no).to_string()),
+    };
+    if unappraised {
+        name.push_str(" (Unappraised)");
     }
+    (cat, name)
 }
 
 /// Localized display label for a canonical inventory category badge.
@@ -1031,5 +1046,31 @@ pub fn inventory_category_badge(cat: &str) -> &'static str {
         "Base" => crate::i18n::tr("badge_base"),
         "Food" => crate::i18n::tr("badge_food"),
         _ => crate::i18n::tr("badge_other"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::data::rules::ItemCategory;
+
+    #[test]
+    fn decodes_appraised_and_unappraised_items() {
+        assert_eq!(resolve_inventory_item(12, 64), ("Trade", "Chinese Dish".to_string()));
+        assert_eq!(resolve_inventory_item(15, 100), ("Food", "Spinach Juice".to_string()));
+        assert_eq!(resolve_inventory_item(71, 101), ("Food", "Veggie Sandwich".to_string()));
+
+        // Bit 7 (0x80 = 128) is KANTEI_MADA (unappraised): 192 = 0x80 | 0x40 (Trade)
+        assert_eq!(resolve_inventory_item(10, 192), ("Trade", "Hex Doll (Unappraised)".to_string()));
+        assert_eq!(resolve_inventory_item(12, 192), ("Trade", "Chinese Dish (Unappraised)".to_string()));
+        assert_eq!(resolve_inventory_item(14, 192), ("Trade", "Bonsai Tree (Unappraised)".to_string()));
+        assert_eq!(resolve_inventory_item(15, 192), ("Trade", "Knight Statue (Unappraised)".to_string()));
+
+        // 208 = 0x80 | 0x50 (Base)
+        assert_eq!(resolve_inventory_item(1, 208), ("Base", "Old book vol 1 (Unappraised)".to_string()));
+
+        assert_eq!(ItemCategory::from_use_cnt(192), ItemCategory::Trade);
+        assert_eq!(ItemCategory::from_use_cnt(208), ItemCategory::Base);
+        assert_eq!(ItemCategory::from_use_cnt(100), ItemCategory::Food);
     }
 }

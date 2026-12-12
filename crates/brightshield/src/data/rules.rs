@@ -299,13 +299,13 @@ impl ItemCategory {
     ];
 
     pub fn from_use_cnt(use_cnt: i64) -> Self {
-        match use_cnt {
-            16 => ItemCategory::Equip,
-            32 => ItemCategory::Rune,
-            48 => ItemCategory::Farm,
-            64 => ItemCategory::Trade,
-            80 => ItemCategory::Base,
-            c if c >= 96 => ItemCategory::Food,
+        match (use_cnt >> 4) & 0x07 {
+            1 => ItemCategory::Equip,
+            2 => ItemCategory::Rune,
+            3 => ItemCategory::Farm,
+            4 => ItemCategory::Trade,
+            5 => ItemCategory::Base,
+            6 => ItemCategory::Food,
             _ => ItemCategory::Item,
         }
     }
